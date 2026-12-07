@@ -16,39 +16,39 @@
 
 ### 1.2 Initialize Pygame Engine
 - [x] Initialize Pygame in `main.py` (`pygame.init()`)
-- [x] Set up game window (800×600)
+- [x] Set up game window (600×800)
 - [x] Configure display title and FPS (60)
 - [x] Implement basic window handling (close event)
 
 ### 1.3 Core Game Loop
-- [ ] Create `Game` class with main loop structure
-- [ ] Implement frame timing with `pygame.time.Clock()`
-- [ ] Add event polling for keyboard input
-- [ ] Structure: Update → Render → Tick cycle
+- [x] Create `Game` class with main loop structure
+- [x] Implement frame timing with `pygame.time.Clock()`
+- [x] Add event polling for keyboard input
+- [x] Structure: Update → Render → Tick cycle
 
 ### 1.4 Input Handling System
-- [ ] Create `InputHandler` class
-- [ ] Track pressed keys and just-pressed events
-- [ ] Handle game start (ENTER/SPACE key)
-- [ ] Handle pause toggle (ESC key)
+- [x] Create `InputHandler` class
+- [x] Track pressed keys and just-pressed events
+- [x] Handle game start (ENTER/SPACE key)
+- [x] Handle pause toggle (ESC key)
 
 ### 1.5 State Management
-- [ ] Define game states: MENU, PLAYING, PAUSED, GAME_OVER, VICTORY
-- [ ] Implement state transitions between screens
-- [ ] Create menu screen rendering with title and instructions
-- [ ] Implement placeholder game over and victory screens
+- [x] Define game states: MENU, PLAYING, PAUSED, GAME_OVER, VICTORY
+- [x] Implement state transitions between screens
+- [x] Create menu screen rendering with title and instructions
+- [x] Implement placeholder game over and victory screens
 
 ### 1.6 Basic Collision Detection
-- [ ] Create AABB collision detection function
-- [ ] Add simple platform collision response
-- [ ] Implement player bounding box (32×48 default)
-- [ ] Handle ground collision to set `on_ground` flag
+- [x] Create AABB collision detection function
+- [x] Add simple platform collision response
+- [x] Implement player bounding box (32×32 default)
+- [x] Handle ground collision to set `on_ground` flag
 
 ### 1.7 Player Placeholder Controller
-- [ ] Create basic player class with position tracking
-- [ ] Implement movement input mapping
-- [ ] Add gravity simulation (simple constant acceleration)
-- [ ] Create reset functionality for level restarts
+- [x] Create basic player class with position tracking
+- [x] Implement movement input mapping
+- [x] Add gravity simulation (simple constant acceleration)
+- [x] Create reset functionality for level restarts
 
 ---
 

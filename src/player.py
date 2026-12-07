@@ -1,7 +1,7 @@
 """Aggy's World - Player character class and behavior."""
 
 import pygame
-from typing import Tuple, Optional
+from typing import List, Dict, Any
 
 
 class Player:
@@ -13,6 +13,10 @@ class Player:
     MAX_FALL_SPEED = 12
     MOVE_SPEED = 5
     FRICTION = 0.8
+    
+    # Player dimensions
+    SPRITE_WIDTH = 32
+    SPRITE_HEIGHT = 32
     
     def __init__(self, x: int, y: int):
         """Initialize the player at position (x, y)."""
@@ -27,7 +31,7 @@ class Player:
         self.on_ground = False
         
         # Sprite handling (to be initialized when sprite sheets are provided)
-        self.sprite_sheet: Optional[pygame.Surface] = None
+        self.sprite_sheet: Any = None
         self.current_frame_index = 0
         self.animation_timer = 0
     
@@ -68,52 +72,65 @@ class Player:
     
     def _check_platform_collision(self, platform):
         """Check if player collides with a platform."""
-        # Simple AABB collision check
-        # player rect: (self.x, self.y, 32, 48) - placeholder dimensions
-        # platform rect: platform['x'], platform['y'], platform['width'], platform['height']
+        # Player bounding box
+        player_rect = (self.x, self.y, self.SPRITE_WIDTH, self.SPRITE_HEIGHT)
         
-        player_right = self.x + 32
-        player_bottom = self.y + 48
+        # Platform rectangle
+        plat_x = platform.get('x', 0)
+        plat_y = platform.get('y', 0)
+        plat_width = platform.get('width', 100)
+        plat_height = platform.get('height', 20)
+        platform_rect = (plat_x, plat_y, plat_width, plat_height)
         
-        plat_right = platform['x'] + platform['width']
-        plat_bottom = platform['y'] + platform['height']
-        
-        # Check if rectangles overlap
-        if (player_right > platform['x']) and (platform_right > self.x) and \
-           (player_bottom > platform['y']) and (plat_bottom > self.y):
-            
-            # Determine collision side
+        # AABB collision detection
+        if self._rects_overlap(player_rect, platform_rect):
+            # Resolve collision based on overlap amounts
             prev_x = self.x - self.vx
             prev_y = self.y - self.vy
             
-            if prev_x + 32 <= platform['x'] or player_right >= plat_right:
-                # Horizontal collision
-                if prev_x + 32 <= platform['x']:
-                    self.x = platform['x'] - 32
+            prev_player_rect = (prev_x, prev_y, self.SPRITE_WIDTH, self.SPRITE_HEIGHT)
+            
+            # Calculate overlap on each axis
+            overlap_x = min(prev_x + self.SPRITE_WIDTH, plat_x) - max(prev_x, plat_x)
+            overlap_y = min(prev_y + self.SPRITE_HEIGHT, plat_y) - max(prev_y, plat_y)
+            
+            if overlap_x > 0 and overlap_y > 0:
+                # Resolve collision on the axis with less overlap
+                if overlap_x < overlap_y:
+                    # Horizontal collision
+                    if prev_x + self.SPRITE_WIDTH <= plat_x:
+                        self.x = plat_x - self.SPRITE_WIDTH
+                    else:
+                        self.x = plat_x + plat_width - self.SPRITE_WIDTH
+                    self.vx = 0
                 else:
-                    self.x = plat_right
-                self.vx = 0
-                
-            elif prev_y + 48 <= platform['y'] or player_bottom >= plat_bottom:
-                # Vertical collision
-                if prev_y + 48 <= platform['y']:
-                    self.y = platform['y'] - 48
-                    self.vy = 0
-                    self.on_ground = True
-                else:
-                    self.y = plat_bottom
-                    self.vy = 0
+                    # Vertical collision
+                    if prev_y + self.SPRITE_HEIGHT <= plat_y:
+                        self.y = plat_y - self.SPRITE_HEIGHT
+                        self.vy = 0
+                        self.on_ground = True
+                    else:
+                        self.y = plat_y + plat_height - self.SPRITE_HEIGHT
+                        self.vy = 0
     
-    def get_rect(self) -> Tuple[int, int, int, int]:
+    @staticmethod
+    def _rects_overlap(rect1, rect2):
+        """Check if two rectangles overlap (AABB collision detection)."""
+        return (rect1[0] < rect2[2] and 
+                rect1[2] > rect2[0] and 
+                rect1[1] < rect2[3] and 
+                rect1[3] > rect2[1])
+    
+    def get_rect(self) -> tuple:
         """Get the player's bounding rectangle."""
-        return (int(self.x), int(self.y), 32, 48)
+        return (int(self.x), int(self.y), self.SPRITE_WIDTH, self.SPRITE_HEIGHT)
     
-    def draw(self, screen: pygame.Surface):
+    def draw(self, screen):
         """Draw the player sprite on the screen."""
         if self.sprite_sheet is None:
-            # Fallback to a simple rectangle when no sprite sheet is loaded
+            # Fallback to a simple colored rectangle when no sprite sheet is loaded
             pygame.draw.rect(screen, (100, 150, 255), 
-                           (int(self.x), int(self.y), 32, 48))
+                           (int(self.x), int(self.y), self.SPRITE_WIDTH, self.SPRITE_HEIGHT))
         else:
             # Draw current animation frame from sprite sheet
             self._draw_sprite()
@@ -126,7 +143,7 @@ class Player:
         # Placeholder - will use actual frame calculations once sprite sheets are loaded
         pass
     
-    def reset_to_start(self, start_x: int = 50, start_y: int = 300):
+    def reset_to_start(self, start_x=50, start_y=300):
         """Reset player to starting position."""
         self.x = float(start_x)
         self.y = float(start_y)
