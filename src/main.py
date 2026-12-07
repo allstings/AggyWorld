@@ -8,8 +8,8 @@ pygame.init()
 pygame.display.init()
 
 # Game constants (will be imported from utils in future)
-WINDOW_WIDTH = 800
-WINDOW_HEIGHT = 600
+WINDOW_WIDTH = 600
+WINDOW_HEIGHT = 800
 FPS = 60
 
 
