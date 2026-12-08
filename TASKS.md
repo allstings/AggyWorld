@@ -56,22 +56,22 @@
 *Advanced movement physics and sprite-based animation.*
 
 ### 2.1 Movement System
-- [ ] Implement walk/run speed with friction
-- [ ] Add jump mechanics with variable height control
-- [ ] Apply gravity to vertical velocity
-- [ ] Cap maximum fall velocity
+- [x] Implement walk/run speed with friction
+- [x] Add jump mechanics with variable height control
+- [x] Apply gravity to vertical velocity
+- [x] Cap maximum fall velocity
 
 ### 2.2 Sprite Animation System
-- [ ] Load sprite sheets into memory
-- [ ] Create frame-by-frame animation loop
-- [ ] Implement states: IDLE, RUN/WALK, JUMP, LANDING
-- [ ] Add animation timing and interpolation
+- [x] Load sprite sheets into memory
+- [x] Create frame-by-frame animation loop
+- [x] Implement states: IDLE, RUN/WALK, JUMP, LANDING
+- [x] Add animation timing and interpolation
 
 ### 2.3 Character Rendering
-- [ ] Draw animated player sprite from sheet
-- [ ] Handle sprite flipping (left/right facing)
-- [ ] Create landing impact visual effect
-- [ ] Ensure proper collision with character sprite bounds
+- [x] Draw animated player sprite from sheet
+- [x] Handle sprite flipping (left/right facing)
+- [x] Create landing impact visual effect
+- [x] Ensure proper collision with character sprite bounds
 
 ---
 
