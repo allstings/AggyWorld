@@ -1,3 +1,3 @@
 # AggyWorld High Score
 
-**Best Score:** 2000
+**Best Score:** 16000
