@@ -1,0 +1,1 @@
+"""AggyWorld game package."""

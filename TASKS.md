@@ -1,0 +1,144 @@
+# AggyWorld — Task Breakdown (Agile)
+
+Derived from `PLANNING.md`. Development proceeds in stages, each ending with a **testable MVP** that must run and be manually verified before moving on. Tasks are ordered so the game is playable end-to-end as early as possible, then enriched.
+
+Conventions:
+- Each stage lists **Tasks**, an **MVP deliverable**, and **Acceptance criteria** (how to test it).
+- "Done" for every task = code committed, runs without errors, behavior matches acceptance criteria.
+
+---
+
+## Stage 0 — Project Setup & Asset Pipeline
+
+**Goal:** Runnable skeleton with real assets loaded and displayed.
+
+### Tasks
+- [x] Create project structure: `main.py`, `game/` package (`config.py`, `assets.py`, `states/`); sprite art lives in `assets/sprites/` (the `assets/` folder will also hold sounds, fonts and backgrounds later).
+- [x] Add `config.py` with constants: window size (**608×800 vertical** — exactly 19 × 25 tiles at 32 px), FPS (60), tile/sprite size (32), scoring values, heart count, level target score, power-up timers, rotating per-level background colors.
+- [x] Build asset loader module (`game/assets.py`): loads 32×32 individual sprites and slices horizontal sheets into frame lists — hero run 96×32 → 3 frames; hero jump 64×32 → 2 frames; cloud 96×32 → 3 frames. *Note: `bricksheet.png` turned out to be a 96×32 horizontal sheet of 3 brick variants — loader slices it the same way.*
+- [x] Placeholder sprite generator for missing assets (`heart.png`, `drop.png` are generated until final art is supplied; drop in files with those names to replace).
+- [x] Minimal pygame loop: opens window, shows title text, quits on ESC (Stage 0 debug asset-check screen with FPS counter).
+
+### MVP (Stage 0)
+A 608×800 vertical window opens showing all loaded sprites rendered as a debug grid/screen, with FPS counter; ESC exits cleanly.
+
+**Acceptance test:** Run `python main.py` → a 608×800 vertical window appears, all sprite frames visible and correctly sliced (no cropping/misalignment), console prints loaded asset inventory, ESC quits without errors.
+
+---
+
+## Stage 1 — Player Movement & Platform Physics
+
+**Goal:** The star runs and jumps across static brick platforms with solid collision.
+
+### Tasks
+- [ ] Define level layout data: ground + platform positions in grid/tile coordinates for the vertical 608×800 playfield (exactly 19 × 25 tiles at 32 px).
+- [ ] Platform rendering with randomization: each platform is randomly composed of **1-, 2-, or 3-tile-wide brick segments** drawn from `bricksheet.png`'s 3 variants, so the playing field looks unique. (Collision treats a platform as one solid span regardless of visual segment count; jump physics/distance tuning comes later in the process.)
+- [ ] Implement player physics: gravity, horizontal velocity (←/→), jump impulse (↑/Space).
+- [ ] Implement AABB collision vs. platforms: land on top, block from sides/bottom; no falling through floors.
+- [ ] Animate hero: idle/run frames while moving horizontally (96×32 run sheet), jump frame(s) while airborne (64×32 jump sheet); flip sprite for left/right facing.
+- [ ] Player bounds-check: cannot leave the screen; falls off bottom handled (for Stage 5).
+
+### MVP (Stage 1)
+Static single-screen level with bricks; star runs and jumps between platforms with correct animations and solid footing.
+
+**Acceptance test:** Star stands on every platform without sinking or jittering; jump height reaches upper platforms; run/jump animations play at the right times; no tunneling through bricks at high speed; ESC still quits.
+
+---
+
+## Stage 2 — Cloud Enemies, Patrol & Rain Particles
+
+**Goal:** The playfield is alive and dangerous.
+
+### Tasks
+- [ ] Spawn N clouds at random vertical positions (avoiding overlap with platforms/player spawn); animate using the cloud 96×32 sheet.
+- [ ] Horizontal patrol: move left/right (or right/left), reverse direction at screen borders.
+- [ ] Rain emitter: each cloud spawns small rain particles falling downward at a steady rate; particles despawn off-screen or on hitting platforms/ground.
+- [ ] Particle performance check (cap active particle count).
+
+### MVP (Stage 2)
+Clouds drift back and forth at random heights, visibly raining down while the player navigates platforms beneath them — no damage yet.
+
+**Acceptance test:** Clouds never leave screen bounds or reverse mid-bounce incorrectly; rain streams continuously from each cloud; particles are visually falling and cleaned up (no memory/particle buildup over 5 minutes).
+
+---
+
+## Stage 3 — Hearts, Damage & Death/Restart
+
+**Goal:** Losing is possible.
+
+### Tasks
+- [ ] Heart HUD: render 5 heart sprites at top of screen reflecting current lives.
+- [ ] Rain–player collision detection; on hit: lose one heart, update HUD, brief invulnerability window (e.g., ~1–2 s flicker) to avoid instant multi-hits.
+- [ ] Death state: when hearts reach 0 → "Level Failed" indication and restart the level (reset player position, clouds, rain, hearts; keep it simple — score resets per PLANNING.md's per-level scoring).
+
+### MVP (Stage 3)
+Player can lose hearts from rain, see the HUD update, die at zero hearts, and have the level restart cleanly.
+
+**Acceptance test:** Standing in rain drains one heart per contact window (not every frame); HUD hearts disappear correctly; at 0 hearts the level fully resets to a playable state with 5 hearts restored; no crash on repeated deaths.
+
+---
+
+## Stage 4 — Power-Ups: Rainbows & Sun Super-Power-Up
+
+**Goal:** The core scoring loop works.
+
+### Tasks
+- [ ] Rainbow pickup spawner: rainbows appear at random valid locations (on/near platforms), max a few active at once, with spawn timer and despawn/replace logic.
+- [ ] Rainbow pickup: +1000 points on collection; HUD score updates live.
+- [ ] Sun super-power-up: spawns rarely/randomly; on collection → all clouds vanish instantly, a rainbow spawns **on every platform**, and this state lasts 30 seconds (then normal spawning resumes).
+- [ ] Level completion check: reaching **5000 points** completes the level (placeholder transition for now — full flow in Stage 6).
+
+### MVP (Stage 4)
+Full scoring loop playable: collect rainbows for +1000 each, grab the sun to clear clouds and harvest rainbows everywhere for 30 seconds, and hit 5000 points to trigger a simple "Level Complete" message.
+
+**Acceptance test:** Rainbows are reachable (not spawning inside bricks/off-screen); score increments exactly +1000 per rainbow; sun effect clears ALL clouds, spawns one rainbow per platform, and the rainbows remain collectible for 30 s ± small tolerance; at ≥5000 points the level-complete condition fires once.
+
+---
+
+## Stage 5 — Game States: Start Screen & Level Progression
+
+**Goal:** The complete game loop from title to next level.
+
+### Tasks
+- [ ] State manager: `START` → `PLAYING` → `LEVEL_COMPLETE` / transitions; keep Stage 3 restart logic inside `PLAYING`.
+- [ ] Start screen: title, controls/instructions, hearts and score preview if desired, "Press ENTER/SPACE to play".
+- [ ] Multiple levels defined (platform layouts) with **rotating background colors** per level.
+- [ ] Level complete → advance to next level (new layout + new background color; reset player/clouds/score-per-level). Decide and document end-of-levels behavior (loop back or "You Win" screen).
+
+### MVP (Stage 5)
+Full loop: start screen → play level 1 → complete at 5000 pts → level 2 with different layout and background color → die/restart works throughout.
+
+**Acceptance test:** Start screen launches gameplay on key press; completing a level visibly changes both platform layout and background color; dying mid-level restarts that level correctly; returning to the start screen (if supported) fully resets state; no state leakage between levels (leftover particles, score, clouds).
+
+---
+
+## Stage 6 — Polish & Final Playtest
+
+**Goal:** Ship-quality feel within scope.
+
+### Tasks
+- [ ] Optional juice: pickup flash/sound hooks, cloud rain density tuning, difficulty ramp per level (more clouds/faster patrol), invulnerability flicker polish.
+- [ ] Difficulty balance pass: verify 5000 points is achievable but requires skill; sun power-up feels impactful.
+- [ ] Edge-case sweep: rapid key presses, window close mid-level, holding both arrows, spamming restart.
+- [ ] README with run instructions and controls.
+
+### MVP (Final)
+A polished, playable game matching every requirement in PLANNING.md.
+
+**Acceptance test (full requirements checklist):** start screen present; sprite-based star/bricks/clouds/rainbows/sun/hearts all from user assets; clouds patrol randomly and rain downward; rainbow = +1000; sun clears clouds + rainbow per platform for 30 s; 5 hearts, death restarts level; 5000 points completes level; background color rotates per level; stable 60 FPS with no crashes during a 10-minute play session.
+
+---
+
+## Summary of MVP Checkpoints
+| Stage | Testable Milestone |
+|---|---|
+| 0 | Window + all assets correctly loaded/sliced |
+| 1 | Star runs/jumps on bricks with animations |
+| 2 | Clouds patrol and rain (no damage yet) |
+| 3 | Hearts, damage, death → level restart |
+| 4 | Rainbow/sun scoring loop; 5000-pt completion fires |
+| 5 | Start screen + multi-level progression w/ rotating backgrounds |
+| 6 | Polished full-requirements playtest pass |
+
+---
+*Status: Stage 0 complete — headless smoke test passed; in-window visual acceptance pending user review. Next up: Stage 1 (player movement & platform physics).*

@@ -1,0 +1,51 @@
+"""AggyWorld configuration constants.
+
+Single source of truth for gameplay/display settings (see PLANNING.md).
+"""
+import os
+
+# ---------------------------------------------------------------- display ---
+TILE_SIZE = 32                      # every sprite is 32x32 px
+SCREEN_WIDTH = 608                 # 19 tiles wide (vertical orientation)
+SCREEN_HEIGHT = 800                # 25 tiles tall
+FPS = 60
+WINDOW_TITLE = "AggyWorld"
+
+# ---------------------------------------------------------------- scoring ---
+RAINBOW_POINTS = 1000              # points per rainbow pickup
+LEVEL_TARGET_SCORE = 5000          # score needed to complete a level
+START_HEARTS = 5                   # hearts at the start of every round
+
+# ------------------------------------------------------------- power-ups ---
+SUN_BONUS_DURATION = 30.0          # seconds: all clouds vanish, rainbow on each platform
+RAINBOW_MAX_ACTIVE = 3             # concurrent random rainbow pickups
+RAINBOW_SPAWN_INTERVAL = 4.0       # seconds between spawn attempts
+
+# ------------------------------------------------------------- gameplay ----
+PLAYER_SPEED = 260                 # px/s horizontal movement
+JUMP_STRENGTH = 580                # initial upward jump velocity (px/s)
+GRAVITY = 1600                     # downward acceleration (px/s^2)
+INVULNERABLE_TIME = 1.5            # seconds of mercy after taking rain damage
+
+CLOUD_MIN_SPEED = 70               # px/s, slowest patrol speed
+CLOUD_MAX_SPEED = 140              # px/s, fastest patrol speed
+RAIN_INTERVAL = 0.12               # seconds between a cloud's droplet emissions
+MAX_RAIN_DROPS = 600               # hard cap on active particles
+
+# --------------------------------------------------------------- assets ----
+# `assets/` will eventually hold sounds, fonts and backgrounds too.
+ASSET_DIR = os.path.join("assets", "sprites")
+
+# Per-level rotating background colors (cycled by level index).
+LEVEL_BACKGROUNDS = [
+    (35, 42, 70),      # deep night blue
+    (70, 35, 60),      # dusk plum
+    (30, 60, 55),      # teal forest
+    (65, 55, 30),      # amber twilight
+    (40, 40, 80),      # indigo
+]
+
+
+def level_background(level_index: int) -> tuple[int, int, int]:
+    """Return the rotating background color for a 0-based level index."""
+    return LEVEL_BACKGROUNDS[level_index % len(LEVEL_BACKGROUNDS)]
