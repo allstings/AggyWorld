@@ -42,6 +42,13 @@ RAIN_INTERVAL = 0.12               # seconds between a cloud's droplet emissions
 RAIN_FALL_SPEED = 214              # px/s downward rain velocity (± jitter; reduced a further 25% after playtest)
 MAX_RAIN_DROPS = 600               # hard cap on active particles
 
+# Difficulty ramp per level (Stage 6): more clouds and faster patrols as the
+# run progresses, both capped so late levels stay playable.
+DIFFICULTY_EXTRA_CLOUDS_PER_LEVEL = 1   # extra clouds added per level after the first
+DIFFICULTY_MAX_EXTRA_CLOUDS = 4         # cap on those extras (5 -> max 9 clouds)
+DIFFICULTY_SPEED_STEP = 0.15            # patrol-speed multiplier gain per level
+DIFFICULTY_SPEED_CAP_MULT = 2.0         # hard cap on the speed multiplier
+
 # --------------------------------------------------------------- assets ----
 # `assets/` will eventually hold sounds, fonts and backgrounds too.
 ASSET_DIR = os.path.join("assets", "sprites")
@@ -59,6 +66,20 @@ LEVEL_BACKGROUNDS = [
 def level_target_score(level_index: int) -> int:
     """Points needed to complete a level (0-based index; level 1 = 15000)."""
     return LEVEL_TARGET_BASE * (level_index + 1)
+
+
+def cloud_count_for(level_index: int) -> int:
+    """Cloud enemies for a level, ramping up and capped."""
+    extra = min(DIFFICULTY_MAX_EXTRA_CLOUDS,
+                level_index * DIFFICULTY_EXTRA_CLOUDS_PER_LEVEL)
+    return CLOUD_COUNT + extra
+
+
+def cloud_speed_range_for(level_index: int) -> tuple[float, float]:
+    """Patrol speed range for a level, scaled up and capped."""
+    mult = min(DIFFICULTY_SPEED_CAP_MULT,
+               1.0 + level_index * DIFFICULTY_SPEED_STEP)
+    return (CLOUD_MIN_SPEED * mult, CLOUD_MAX_SPEED * mult)
 
 
 def level_background(level_index: int) -> tuple[int, int, int]:

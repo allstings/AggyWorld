@@ -20,12 +20,14 @@ class Cloud:
     WIDTH = config.TILE_SIZE
     HEIGHT = config.TILE_SIZE
 
-    def __init__(self, x: float, y: float, assets):
+    def __init__(self, x: float, y: float, assets,
+                 speed_range: tuple[float, float] | None = None):
         self.assets = assets
         self.x = float(x)
         self.y = float(y)
         self.direction = random.choice((-1, 1))          # -1 leftward, +1 rightward
-        self.speed = random.uniform(config.CLOUD_MIN_SPEED, config.CLOUD_MAX_SPEED)
+        lo, hi = speed_range or (config.CLOUD_MIN_SPEED, config.CLOUD_MAX_SPEED)
+        self.speed = random.uniform(lo, hi)
         self.anim_time = random.uniform(0.0, 1.0)       # desynchronise animations
         self.rain_timer = random.uniform(0.0, config.RAIN_INTERVAL)
 
@@ -104,7 +106,8 @@ class RainSystem:
             screen.blit(drop_surface, (int(round(x)) - 8, int(round(y)) - 8))
 
 
-def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int]) -> list[Cloud]:
+def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int],
+                 speed_range: tuple[float, float] | None = None) -> list[Cloud]:
     """Create clouds at random vertical positions in platform-free horizontal bands.
 
     Because clouds patrol the full screen width, a cloud must never share a
@@ -180,5 +183,5 @@ def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int]) -
         # Keep clouds from stacking on top of each other.
         if any(abs(c.x - x) < Cloud.WIDTH and abs(c.y - y) < Cloud.HEIGHT for c in clouds):
             continue
-        clouds.append(Cloud(x, y, assets))
+        clouds.append(Cloud(x, y, assets, speed_range))
     return clouds

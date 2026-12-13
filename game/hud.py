@@ -43,3 +43,39 @@ def draw_bonus_timer(screen: pygame.Surface, seconds_left: float) -> None:
     font = pygame.font.Font(None, 30)
     text = font.render(f"SUN BONUS  {seconds_left:.0f}s", True, (255, 215, 80))
     screen.blit(text, text.get_rect(midtop=(config.SCREEN_WIDTH // 2, 46)))
+
+
+class ScorePopups:
+    """Transient floating pickup feedback (Stage 6 juice).
+
+    Each popup is a short-lived text label that drifts upward and fades out —
+    used for rainbow "+1000" gains and the "SUN POWER!" banner.
+    """
+
+    RISE_SPEED = 45.0        # px/s upward drift
+    LIFETIME = 1.0           # seconds before fully faded
+
+    def __init__(self):
+        self.items: list[list] = []       # [surface, x, y, age]
+        self._font = pygame.font.Font(None, 32)
+
+    def add(self, text: str, x: int, y: int, color=(255, 255, 255)) -> None:
+        surf = self._font.render(text, True, color)
+        # Keep popups on-screen horizontally.
+        x = max(4, min(x, config.SCREEN_WIDTH - surf.get_width() - 4))
+        self.items.append([surf, float(x), float(y), 0.0])
+
+    def update(self, dt: float) -> None:
+        kept = []
+        for item in self.items:
+            item[3] += dt
+            if item[3] < self.LIFETIME:
+                item[2] -= self.RISE_SPEED * dt
+                kept.append(item)
+        self.items = kept
+
+    def draw(self, screen: pygame.Surface) -> None:
+        for surf, x, y, age in self.items:
+            alpha = int(255 * (1.0 - age / self.LIFETIME))
+            surf.set_alpha(alpha)
+            screen.blit(surf, (int(x), int(y)))

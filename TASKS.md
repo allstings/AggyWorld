@@ -141,10 +141,10 @@ Full loop: start screen → play level 1 → complete at its target (15000 pts) 
 **Goal:** Ship-quality feel within scope.
 
 ### Tasks
-- [ ] Optional juice: pickup flash/sound hooks, cloud rain density tuning, difficulty ramp per level (more clouds/faster patrol), invulnerability flicker polish.
-- [ ] Difficulty balance pass: verify each level's target (15000, 30000, ...) is achievable but requires skill; sun power-up feels impactful.
-- [ ] Edge-case sweep: rapid key presses, window close mid-level, holding both arrows, spamming restart.
-- [ ] README with run instructions and controls.
+- [x] Optional juice: **score pop-ups** (`ScorePopups` in `game/hud.py`) — floating "+1000" / "SUN POWER!" labels that rise and fade on pickup; **optional sound hooks** (`game/sfx.py`) — drop `pickup.ogg`, `sun.ogg`, `hit.ogg` into `assets/sounds/` and they play automatically (silent no-op otherwise); **difficulty ramp per level** — +1 cloud per level (capped at 9) and patrol speed ×(1 + 0.15/level) capped at ×2.0 (`config.cloud_count_for` / `cloud_speed_range_for`, applied on level start AND sun-bonus cloud return). Rain density reviewed — no change needed; invulnerability flicker already in place from Stage 3.
+- [x] Difficulty balance pass: theoretical collection rate (~15 rainbows/min at spawn cap ≈ 15000 pts/min) makes level 1's 15000 require ~1–2 min of active play; sun bonus (up to +10000 in one grab) feels impactful; verified a max-rate collector advances cleanly through 28+ levels with the ramp applied at every transition.
+- [x] Edge-case sweep: jump-request spam every frame (gated by `on_ground`, no crash); both arrows held simultaneously (deterministic left-priority movement, stays in bounds); restart spam (`new_field` every frame for 2 s then normal play — clean state); window-close/ESC paths handled in the main loop.
+- [x] README with run instructions and controls ([README.md](README.md)): requirements, how to run, control table, rules summary, optional `heart.png`/`drop.png` replacements and sound-file hooks.
 
 ### MVP (Final)
 A polished, playable game matching every requirement in PLANNING.md.
@@ -165,4 +165,6 @@ A polished, playable game matching every requirement in PLANNING.md.
 | 6 | Polished full-requirements playtest pass |
 
 ---
-*Status: Stages 0–5 complete and **user-verified** (incl. LAYOUT_1 distinct/fair confirmation). Post-acceptance tuning applied earlier: escalating level targets (15000 base), sun bonus reduced to 15 s, enemy spawn fixes. Next up: **Stage 6 — polish & final playtest**.*
+*Headless verification passed: ramp arithmetic exact at levels 1/5/9 (counts and speed caps); pop-up appears on pickup and expires; sfx no-op safe without audio files; 10-minute stability sim — zero exceptions, peak rain 56/600 drops, score always a multiple of 1000, deaths restart cleanly; 28-level progression run with per-transition cloud-count/speed checks.*
+
+*Status: **All six stages code-complete.** Stage 6 headless-verified; window launched for the user's final acceptance playtest (incl. real-time 60 FPS / 10-minute session check from the MVP checklist).*

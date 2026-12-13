@@ -13,15 +13,17 @@ import pygame
 
 from . import config
 from .clouds import RainSystem, spawn_clouds
-from .hud import draw_bonus_timer, draw_hearts, draw_score
+from .hud import ScorePopups, draw_bonus_timer, draw_hearts, draw_score
 from .level import Level
 from .player import Player
 from .powerups import PowerUpSystem
+from .sfx import Sfx
 
 
 class Playground:
     def __init__(self, assets):
         self.assets = assets
+        self.sfx = Sfx()            # optional sound hooks; silent when no files
         self.level_index = 0        # advanced by the Stage 5 state manager
         self.score = 0              # cumulative for the whole run (see new_field)
         self.new_field()
@@ -38,8 +40,11 @@ class Playground:
         self.level = Level(self.assets.brick_variants, self.assets.brick_variants_margins,
                            layout=layout)
         self.player = Player(self.assets, self.level.spawn_point)
-        self.clouds = spawn_clouds(config.CLOUD_COUNT, self.assets,
-                                   self.level.platforms, self.level.spawn_point)
+        # Difficulty ramp (Stage 6): more and faster clouds on later levels.
+        self.clouds = spawn_clouds(config.cloud_count_for(self.level_index),
+                                   self.assets, self.level.platforms,
+                                   self.level.spawn_point,
+                                   speed_range=config.cloud_speed_range_for(self.level_index))
         self.rain = RainSystem()
         self.hearts = config.START_HEARTS
         self.invuln_timer = 0.0
@@ -52,6 +57,7 @@ class Playground:
         # screen) begins back at 0.
         self.complete_timer: float | None = None  # not None while 'Level Complete' shows
         self.powerups = PowerUpSystem()
+        self.popups = ScorePopups()
 
     @property
     def failed(self) -> bool:
@@ -103,17 +109,25 @@ class Playground:
         if sun_before and not self.powerups.sun_active:
             # Sun bonus elapsed: the cloud enemies RETURN to the playfield —
             # a fresh plane-safe set so the field is dangerous again.
-            self.clouds = spawn_clouds(config.CLOUD_COUNT, self.assets,
-                                       self.level.platforms, self.level.spawn_point)
+            self.clouds = spawn_clouds(config.cloud_count_for(self.level_index),
+                                       self.assets, self.level.platforms,
+                                       self.level.spawn_point,
+                                       speed_range=config.cloud_speed_range_for(self.level_index))
+        self.popups.update(dt)
 
         # Pickups: rainbows score; the sun clears all clouds and starts bonus.
         for kind in self.powerups.collect(self.player.rect):
+            px, py = self.player.rect.midtop
             if kind == "sun":
                 self.clouds = []               # every cloud enemy vanishes...
                 self.rain.drops.clear()        # ...and their rain with them
                 self.powerups.start_bonus(self.level.platforms)
+                self.popups.add("SUN POWER!", px - 40, py - 24, (255, 215, 80))
+                self.sfx.play("sun")
             else:
                 self.score += config.RAINBOW_POINTS
+                self.popups.add(f"+{config.RAINBOW_POINTS}", px, py - 24)
+                self.sfx.play("pickup")
 
         # Level completion fires once at this level's target score.
         if (self.score >= config.level_target_score(self.level_index)
@@ -124,6 +138,7 @@ class Playground:
         if self.invuln_timer <= 0 and self._rain_contact():
             self.hearts -= 1
             self.invuln_timer = config.INVULNERABLE_TIME
+            self.sfx.play("hit")
             if self.hearts <= 0:
                 self.fail_timer = config.FAIL_SCREEN_DURATION
 
@@ -148,6 +163,7 @@ class Playground:
 
         draw_hearts(screen, self.assets, max(0, self.hearts))
         draw_score(screen, self.score, config.level_target_score(self.level_index))
+        self.popups.draw(screen)
         if self.powerups.sun_active:
             remaining = max(0.0, self.powerups.bonus_timer or 0.0)
             draw_bonus_timer(screen, remaining)

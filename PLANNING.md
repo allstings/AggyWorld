@@ -62,8 +62,8 @@
 
 ---
 ## Current Status (end of session 2026-12-13)
-- **Stages 0–5 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, hearts/damage/death-restart, the Stage 4 scoring loop (rainbows +1000, sun super-power-up with 15 s all-platform rainbow bonus, escalating level targets: 15000 on level 1), and Stage 5 game states — start screen (`title.png` full-page art + pulsing play prompt) and multi-level progression (two layouts cycled with rotating background colors; endless cycling by design). Headless-verified; in user acceptance testing.
-- **Next up: Stage 6** — polish & final playtest (see TASKS.md).
+- **All six stages code-complete**: full game loop from title screen through multi-level progression, plus Stage 6 polish — score pop-ups, optional sound hooks (`assets/sounds/`), per-level difficulty ramp (+clouds/+speed, capped), edge-case sweep, README. Headless-verified incl. a 10-minute stability sim and 28-level progression run; awaiting the user's final acceptance playtest.
+- Run with `python main.py`; see `README.md` for controls and optional asset/sound replacements.
 - Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`, `powerups.py`, `states/`), sprite art in `assets/sprites/`.
 
 *Plan reviewed and approved; execution tracked in TASKS.md.*
