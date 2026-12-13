@@ -1,4 +1,9 @@
-"""Heads-up display: heart row reflecting current lives (Stage 3)."""
+"""Heads-up display: hearts, live score and sun-bonus timer.
+
+Hearts reflect current lives (Stage 3); the score readout shows points
+against the level target and the bonus countdown appears while the sun
+super-power-up is active (Stage 4).
+"""
 from __future__ import annotations
 
 import pygame
@@ -24,3 +29,17 @@ def draw_hearts(screen: pygame.Surface, assets, hearts: int) -> None:
         sprite = heart if i < hearts else lost
         screen.blit(sprite, (x, y))
         x += config.TILE_SIZE + 4
+
+
+def draw_score(screen: pygame.Surface, score: int) -> None:
+    """Live score readout at top-right: current points vs level target."""
+    font = pygame.font.Font(None, 30)
+    text = font.render(f"Score {score} / {config.LEVEL_TARGET_SCORE}", True, (255, 255, 255))
+    screen.blit(text, text.get_rect(topright=(config.SCREEN_WIDTH - 8, 12)))
+
+
+def draw_bonus_timer(screen: pygame.Surface, seconds_left: float) -> None:
+    """Sun-bonus countdown centred under the hearts/score row."""
+    font = pygame.font.Font(None, 30)
+    text = font.render(f"SUN BONUS  {seconds_left:.0f}s", True, (255, 215, 80))
+    screen.blit(text, text.get_rect(midtop=(config.SCREEN_WIDTH // 2, 46)))

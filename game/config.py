@@ -20,6 +20,10 @@ START_HEARTS = 5                   # hearts at the start of every round
 SUN_BONUS_DURATION = 30.0          # seconds: all clouds vanish, rainbow on each platform
 RAINBOW_MAX_ACTIVE = 3             # concurrent random rainbow pickups
 RAINBOW_SPAWN_INTERVAL = 4.0       # seconds between spawn attempts
+SUN_SPAWN_INTERVAL = 18.0          # seconds between sun spawn attempts (normal mode)
+RAINBOW_TTL = 12.0                 # an uncollected random rainbow fades after this many s
+SUN_TTL = 8.0                      # an uncollected sun vanishes faster than rainbows
+LEVEL_COMPLETE_DURATION = 3.0      # seconds the 'Level Complete' overlay shows before restart
 
 # ------------------------------------------------------------- gameplay ----
 PLAYER_SPEED = 260                 # px/s horizontal movement

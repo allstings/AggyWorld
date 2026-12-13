@@ -97,10 +97,12 @@ Player can lose hearts from rain, see the HUD update, die at zero hearts, and ha
 **Goal:** The core scoring loop works.
 
 ### Tasks
-- [ ] Rainbow pickup spawner: rainbows appear at random valid locations (on/near platforms), max a few active at once, with spawn timer and despawn/replace logic.
-- [ ] Rainbow pickup: +1000 points on collection; HUD score updates live.
-- [ ] Sun super-power-up: spawns rarely/randomly; on collection → all clouds vanish instantly, a rainbow spawns **on every platform**, and this state lasts 30 seconds (then normal spawning resumes).
-- [ ] Level completion check: reaching **5000 points** completes the level (placeholder transition for now — full flow in Stage 6).
+- [x] Rainbow pickup spawner (`game/powerups.py`): rainbows rest exactly on random platform surfaces (reachable by jumping, never inside bricks or off-screen), max `RAINBOW_MAX_ACTIVE = 3` at once, spawn timer + TTL despawn (`RAINBOW_TTL = 12 s`) with overlap-rejecting placement.
+- [x] Rainbow pickup: **+1000 points** on collection; live HUD score readout top-right (`Score N / 5000`).
+- [x] Sun super-power-up: rare timed spawns (never more than one on the field, `SUN_TTL = 8 s`); on collection → all clouds **and their rain vanish instantly**, a rainbow spawns **on every platform** (10 for LAYOUT_0), state lasts **30 seconds** with an on-screen countdown (`SUN BONUS Ns`); then normal spawning resumes and uncollected bonus rainbows clear.
+- [x] Level completion check: reaching **5000 points** fires a "Level Complete!" overlay for 3 s, then the level restarts (placeholder transition — full flow in Stages 5–6).
+
+*Headless verification passed: pickups always rest on platform tops and stay on-screen; ≤ cap active simultaneously; rainbows AND sun both appear within a 45 s observation run; score increments exactly +1000 per rainbow; sun clears ALL clouds + rain, spawns exactly one rainbow per platform, awards no points itself, bonus lasts 30 s ± tolerance then resumes normal spawning with leftovers cleared; completion fires once at ≥5000 and auto-restarts to a clean level (score 0, 5 hearts); render smoke across all HUD states + 15 s fuzz clean.*
 
 ### MVP (Stage 4)
 Full scoring loop playable: collect rainbows for +1000 each, grab the sun to clear clouds and harvest rainbows everywhere for 30 seconds, and hit 5000 points to trigger a simple "Level Complete" message.
@@ -155,4 +157,4 @@ A polished, playable game matching every requirement in PLANNING.md.
 | 6 | Polished full-requirements playtest pass |
 
 ---
-*Status: Stages 0–3 code-complete; Stage 3 headless-verified and window launched for user acceptance testing. Next up after verification: **Stage 4 — power-ups (rainbows & sun)**.*
+*Status: Stages 0–4 code-complete; Stage 4 (power-ups) headless-verified, window launched for user acceptance testing. Also includes post-Stage-3 spawn fixes (no bottom spawns, max two clouds per plane incl. the tall top band). Next up after verification: **Stage 5 — start screen & level progression**.*

@@ -60,8 +60,8 @@
 
 ---
 ## Current Status (end of session 2026-12-12)
-- **Stages 0–3 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, and Stage 3 hearts/damage/death-restart (headless-verified; in user acceptance testing).
-- **Next up: Stage 4** — rainbow/sun power-ups, score HUD, 5000-pt level-complete trigger (see TASKS.md).
+- **Stages 0–4 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, hearts/damage/death-restart, and the Stage 4 scoring loop (rainbows +1000, sun super-power-up with 30 s all-platform rainbow bonus, 5000-pt level-complete trigger) — headless-verified; in user acceptance testing.
+- **Next up: Stage 5** — start screen, state manager and multi-level progression (see TASKS.md).
 - Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`), sprite art in `assets/sprites/`.
 
 *Plan reviewed and approved; execution tracked in TASKS.md.*

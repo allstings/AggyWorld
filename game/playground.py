@@ -2,7 +2,9 @@
 
 Encapsulated as a class (Stage 3) so the full game loop — including damage,
 the invulnerability window and death → restart — can be simulated headlessly
-and later handed to the Stage 5 state manager.
+and later handed to the Stage 5 state manager. Stage 4 adds the scoring loop:
+rainbow pickups (+1000 each), the sun super-power-up (clears all clouds, one
+rainbow per platform for 30 s) and the 5000-point level-complete trigger.
 """
 from __future__ import annotations
 
@@ -10,9 +12,10 @@ import pygame
 
 from . import config
 from .clouds import RainSystem, spawn_clouds
-from .hud import draw_hearts
+from .hud import draw_bonus_timer, draw_hearts, draw_score
 from .level import Level
 from .player import Player
+from .powerups import PowerUpSystem
 
 
 class Playground:
@@ -31,14 +34,21 @@ class Playground:
         self.hearts = config.START_HEARTS
         self.invuln_timer = 0.0
         self.fail_timer: float | None = None   # not None while 'Level Failed' shows
+        self.score = 0
+        self.complete_timer: float | None = None  # not None while 'Level Complete' shows
+        self.powerups = PowerUpSystem()
 
     @property
     def failed(self) -> bool:
         return self.fail_timer is not None
 
+    @property
+    def completed(self) -> bool:
+        return self.complete_timer is not None
+
     # --------------------------------------------------------------- updates ---
     def request_jump(self) -> None:
-        if not self.failed:
+        if not self.failed and not self.completed:
             self.player.jump()
 
     def _hitbox(self) -> pygame.Rect:
@@ -54,6 +64,14 @@ class Playground:
                 self.new_field()
             return
 
+        # 'Level Complete' freeze + countdown (placeholder transition until the
+        # Stage 5 state manager wires real level progression).
+        if self.completed:
+            self.complete_timer -= dt
+            if self.complete_timer <= 0:
+                self.new_field()
+            return
+
         if self.invuln_timer > 0:
             self.invuln_timer = max(0.0, self.invuln_timer - dt)
 
@@ -61,6 +79,21 @@ class Playground:
         for cloud in self.clouds:
             cloud.update(dt, self.rain)
         self.rain.update(dt, self.level.platforms)
+        self.powerups.update(dt, self.level.platforms)
+
+        # Pickups: rainbows score; the sun clears all clouds and starts bonus.
+        for kind in self.powerups.collect(self.player.rect):
+            if kind == "sun":
+                self.clouds = []               # every cloud enemy vanishes...
+                self.rain.drops.clear()        # ...and their rain with them
+                self.powerups.start_bonus(self.level.platforms)
+            else:
+                self.score += config.RAINBOW_POINTS
+
+        # Level completion fires once at the target score.
+        if (self.score >= config.LEVEL_TARGET_SCORE and not self.completed
+                and not self.failed):
+            self.complete_timer = config.LEVEL_COMPLETE_DURATION
 
         # Rain damage — only when the invulnerability window has expired.
         if self.invuln_timer <= 0 and self._rain_contact():
@@ -77,6 +110,7 @@ class Playground:
     def draw(self, screen: pygame.Surface) -> None:
         screen.fill(config.level_background(0))
         self.level.draw(screen, self.assets.brick_variants)
+        self.powerups.draw(screen, self.assets)
         self.rain.draw(screen, self.assets.drop)
 
         # Hero flickers while invulnerable (mercy window after a rain hit).
@@ -88,9 +122,28 @@ class Playground:
             cloud.draw(screen)
 
         draw_hearts(screen, self.assets, max(0, self.hearts))
+        draw_score(screen, self.score)
+        if self.powerups.sun_active:
+            remaining = max(0.0, self.powerups.bonus_timer or 0.0)
+            draw_bonus_timer(screen, remaining)
 
         if self.failed:
             self._draw_fail_message(screen)
+        elif self.completed:
+            self._draw_complete_message(screen)
+
+    def _draw_complete_message(self, screen: pygame.Surface) -> None:
+        overlay = pygame.Surface((config.SCREEN_WIDTH, config.SCREEN_HEIGHT), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 120))
+        screen.blit(overlay, (0, 0))
+        font_big = pygame.font.Font(None, 56)
+        font_small = pygame.font.Font(None, 28)
+        msg = font_big.render("Level Complete!", True, (140, 255, 140))
+        sub = font_small.render(f"Score: {self.score}", True, (230, 230, 230))
+        cx = config.SCREEN_WIDTH // 2
+        cy = config.SCREEN_HEIGHT // 2
+        screen.blit(msg, msg.get_rect(center=(cx, cy - 20)))
+        screen.blit(sub, sub.get_rect(center=(cx, cy + 24)))
 
     def _draw_fail_message(self, screen: pygame.Surface) -> None:
         overlay = pygame.Surface((config.SCREEN_WIDTH, config.SCREEN_HEIGHT), pygame.SRCALPHA)
