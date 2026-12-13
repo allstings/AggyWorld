@@ -1,8 +1,8 @@
 """AggyWorld — entry point.
 
-Stage 0 (see TASKS.md): opens the 608x800 vertical window, renders every
-loaded sprite as a debug grid with an FPS counter, and quits on ESC.
-Later stages replace this with the start screen / gameplay states.
+Stage 1 (see TASKS.md): single-screen playground with brick platforms and the
+hero star running/jumping with solid collision. Stage 0's debug asset screen
+is still available via F1 for quick art checks. ESC quits everywhere.
 """
 import sys
 
@@ -10,10 +10,12 @@ import pygame
 
 from game import config
 from game.assets import AssetError, load_assets
+from game.level import Level
+from game.player import Player
 
 
 def draw_debug_screen(screen: pygame.Surface, clock: pygame.time.Clock, assets) -> None:
-    """Render all sprites in a labeled grid + FPS counter."""
+    """Stage 0 asset-check grid (kept for quick verification of art)."""
     screen.fill(config.level_background(0))
 
     title = pygame.font.Font(None, 42).render("AggyWorld — Stage 0 Asset Check", True, (255, 255, 255))
@@ -35,7 +37,7 @@ def draw_debug_screen(screen: pygame.Surface, clock: pygame.time.Clock, assets) 
         screen.blit(text, (16, y))
         x = 16
         row_y = y + 28
-        for i, surf in enumerate(surfaces):
+        for surf in surfaces:
             frame_box = pygame.Rect(x, row_y, config.TILE_SIZE, config.TILE_SIZE)
             pygame.draw.rect(screen, (90, 90, 90), frame_box.inflate(4, 4), 1)
             screen.blit(surf, frame_box)
@@ -61,20 +63,39 @@ def main() -> int:
         print(f"FATAL: {exc}", file=sys.stderr)
         return 1
 
-    running = True
-    while running:
+    # Stage 1 playground state.
+    level = Level(assets.brick_variants, assets.brick_variants_margins)
+    player = Player(assets, level.spawn_point)
+    show_debug = False
+
+    while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                running = False
+                pygame.quit()
+                return 0
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    return 0
+                elif event.key == pygame.K_F1:
+                    show_debug = not show_debug
+                elif not show_debug and event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
+                    player.jump()
+                elif not show_debug and event.key == pygame.K_r:   # re-randomise brick segments
+                    level = Level(assets.brick_variants, assets.brick_variants_margins)
 
-        draw_debug_screen(screen, clock, assets)
+        if show_debug:
+            draw_debug_screen(screen, clock, assets)
+        else:
+            dt = min(clock.tick(config.FPS) / 1000.0, 1 / 30.0)   # clamp frame hitches
+            screen.fill(config.level_background(0))
+            level.draw(screen, assets.brick_variants)
+            player.update(dt, pygame.key.get_pressed(), level.platforms)
+            player.draw(screen)
+
         pygame.display.flip()
-        clock.tick(config.FPS)
-
-    pygame.quit()
-    return 0
+        if show_debug:
+            clock.tick(config.FPS)
 
 
 if __name__ == "__main__":

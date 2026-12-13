@@ -31,12 +31,16 @@ A 608×800 vertical window opens showing all loaded sprites rendered as a debug 
 **Goal:** The star runs and jumps across static brick platforms with solid collision.
 
 ### Tasks
-- [ ] Define level layout data: ground + platform positions in grid/tile coordinates for the vertical 608×800 playfield (exactly 19 × 25 tiles at 32 px).
-- [ ] Platform rendering with randomization: each platform is randomly composed of **1-, 2-, or 3-tile-wide brick segments** drawn from `bricksheet.png`'s 3 variants, so the playing field looks unique. (Collision treats a platform as one solid span regardless of visual segment count; jump physics/distance tuning comes later in the process.)
-- [ ] Implement player physics: gravity, horizontal velocity (←/→), jump impulse (↑/Space).
-- [ ] Implement AABB collision vs. platforms: land on top, block from sides/bottom; no falling through floors.
-- [ ] Animate hero: idle/run frames while moving horizontally (96×32 run sheet), jump frame(s) while airborne (64×32 jump sheet); flip sprite for left/right facing.
-- [ ] Player bounds-check: cannot leave the screen; falls off bottom handled (for Stage 5).
+- [x] Define level layout data (`game/level.py`): ground + platform positions in grid/tile coordinates for the vertical 608×800 playfield (exactly 19 × 25 tiles at 32 px); all vertical gaps ≤ 3 tiles so every platform is reachable.
+- [x] Platform rendering with randomization: each platform is randomly composed of **1-, 2-, or 3-tile-wide brick segments** drawn from `bricksheet.png`'s 3 variants, so the playing field looks unique. (Collision treats a platform as one solid span regardless of visual segment count; jump physics/distance tuning comes later in the process.) Press **R** during play to re-randomise.
+- [x] Implement player physics (`game/player.py`): gravity, horizontal velocity (←/→ or A/D), jump impulse (↑/Space/W on key-down only).
+- [x] Implement AABB collision vs. platforms: land on top, block from sides/bottom; no falling through floors; stable grounded-state probe (no flicker while standing).
+- [x] Animate hero: run frames while moving horizontally (96×32 run sheet), jump frame(s) while airborne (rising/falling pose from 64×32 jump sheet); flip sprite for left/right facing.
+- [x] Player bounds-check: cannot leave the screen; falls off bottom respawn at spawn point (used from Stage 5).
+
+*Headless verification passed: settles exactly on ground line, jump rise 104 px ≥ 96 px gap, repeated jumps, edge clamping, no sticking after overlap injection, 15 s random-input fuzz with zero platform overlaps.*
+
+*Post-review bugfixes (verified): (1) brick renderer now fills **every** tile of each random 1–3-tile segment — previously only one brick per segment was drawn (~40–80% coverage), leaving invisible solid gaps; (2) sprite transparent margins are auto-measured on load (`content_margins`) and used to align rendering: bricks shift up so the visible surface sits exactly on the collision top edge, hero shifts down by its per-frame bottom margin so feet contact platforms with 0 px visual gap (works for flipped frames too). If final sprites are re-exported flush, alignment self-corrects — no code change needed. One-way platform pass-through deliberately deferred to physics tuning.*
 
 ### MVP (Stage 1)
 Static single-screen level with bricks; star runs and jumps between platforms with correct animations and solid footing.

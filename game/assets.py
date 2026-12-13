@@ -69,6 +69,37 @@ def _placeholder_drop() -> pygame.Surface:
     return surf
 
 
+def content_margins(surface: pygame.Surface) -> tuple[int, int]:
+    """Return (top, bottom) counts of fully transparent pixel rows.
+
+    Used to align sprites visually: art may contain empty padding inside its
+    32x32 frame (e.g. bricks occupying only the middle band), so drawing code
+    shifts frames by these margins to make content meet collision surfaces.
+    Margins are re-measured on every load, so improved sprite files need no
+    code changes.
+    """
+    w, h = surface.get_size()
+
+    def row_has_content(y: int) -> bool:
+        for x in range(w):
+            if surface.get_at((x, y)).a > 0:
+                return True
+        return False
+
+    top = 0
+    while top < h and not row_has_content(top):
+        top += 1
+    bottom = 0
+    while bottom < h and not row_has_content(h - 1 - bottom):
+        bottom += 1
+    return top, bottom
+
+
+def frame_margins(frames: list[pygame.Surface]) -> list[tuple[int, int]]:
+    """Return [(top, bottom) transparent-margin] pairs parallel to `frames`."""
+    return [content_margins(surf) for surf in frames]
+
+
 # ------------------------------------------------------------ asset bundle ---
 
 class Assets:
@@ -83,11 +114,16 @@ class Assets:
         self.sun = self._load_single("sun.png", "sun")
         self.heart = self._load_single_optional("heart.png", _placeholder_heart, "heart")
 
-        # Horizontal animation sheets (frames sliced left->right).
+        # Horizontal animation sheets (frames sliced left->right). Margin
+        # lists run parallel to each frame list for visual alignment.
         self.hero_run = self._load_sheet("starrun.png", expected_frames=3)
         self.hero_jump = self._load_sheet("starjump.png", expected_frames=2)
         self.cloud_anim = self._load_sheet("cloudsheet.png", expected_frames=3)
         self.brick_variants = self._load_sheet("bricksheet.png", expected_frames=3)
+        self.hero_run_margins = frame_margins(self.hero_run)
+        self.hero_jump_margins = frame_margins(self.hero_jump)
+        self.cloud_anim_margins = frame_margins(self.cloud_anim)
+        self.brick_variants_margins = frame_margins(self.brick_variants)
 
         # Rain droplets: optional file, placeholder fallback.
         self.drop = self._load_single_optional("drop.png", _placeholder_drop, "rain drop")
