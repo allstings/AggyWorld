@@ -4,8 +4,10 @@ Stages 0–5 (see TASKS.md): start screen (title.png + pulsing play prompt) →
 single-screen playground with brick platforms, the hero star, patrolling rain
 clouds + rain particles, hearts/score HUD, damage with an invulnerability
 window, death → level restart, and level progression through rotating layouts
-and background colors. Stage 0's debug asset screen is still available via F1.
-ESC quits everywhere.
+and background colors. The Refinement stage adds lives ("N Lives Left" HUD
+text), a Game Over screen (Start Over / Quit Game) once all three lives are
+lost, and an all-time high score persisted in `highscore.md`. Stage 0's debug
+asset screen is still available via F1. ESC quits everywhere.
 """
 import sys
 

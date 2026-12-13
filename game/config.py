@@ -15,6 +15,7 @@ WINDOW_TITLE = "AggyWorld"
 RAINBOW_POINTS = 1000              # points per rainbow pickup
 LEVEL_TARGET_BASE = 15000          # points to complete level 1; target grows by this each level (30000, 45000, ...)
 START_HEARTS = 5                   # hearts at the start of every round
+START_LIVES = 3                    # lives per run (Refinement): all hearts lost = one life gone
 
 # ------------------------------------------------------------- power-ups ---
 SUN_BONUS_DURATION = 15.0          # seconds: all clouds vanish, rainbow on each platform (reduced from 30 after playtest)
@@ -52,6 +53,11 @@ DIFFICULTY_SPEED_CAP_MULT = 2.0         # hard cap on the speed multiplier
 # --------------------------------------------------------------- assets ----
 # `assets/` will eventually hold sounds, fonts and backgrounds too.
 ASSET_DIR = os.path.join("assets", "sprites")
+
+# All-time high score persistence (Refinement stage): plain-markdown file in
+# the game directory (project root), created on first write if missing.
+HIGH_SCORE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "highscore.md")
 
 # Per-level rotating background colors (cycled by level index).
 LEVEL_BACKGROUNDS = [

@@ -153,6 +153,22 @@ A polished, playable game matching every requirement in PLANNING.md.
 
 ---
 
+## Refinement
+
+Post-launch refinements, to be scheduled after user go-ahead.
+
+### Tasks
+- [x] **Lives system**: implemented — `config.START_LIVES = 3`; lives live on the Playground (reset only when a fresh run starts from the title screen, surviving level changes and death restarts). Exhausting all hearts costs one life; the HUD shows "N Lives Left" text under the hearts row (`hud.draw_lives`). Losing the third life flags `Playground.game_over` for the state manager.
+- [x] **Game Over screen**: implemented — new GAME_OVER state in `game/states/`: frozen final field dimmed behind "GAME OVER", final score, all-time high score, and a keyboard menu (UP/DOWN to choose, ENTER to confirm) with "Start Over" (returns to the opening screen for a fresh run) and "Quit Game" (exits).
+- [x] **High Score**: implemented — new `game/highscore.py` persists the best-ever score in `highscore.md` at the project root (`config.HIGH_SCORE_PATH`; created on first write, missing/corrupt file reads back as 0). Updated immediately whenever a run beats the stored best, so even quitting mid-run keeps the new best; shown on the Game Over screen.
+
+### MVP (Refinement)
+A three-lives run plays through: hearts exhausted → life lost (HUD shows lives remaining); third death → Game Over screen offering Start Over / Quit; quitting or starting over returns to the opening screen with a fresh state. High score persists in `highscore.md` across game sessions and updates when beaten.
+
+**Acceptance test:** losing all hearts decrements lives and restarts the level without ending the run; HUD text reflects current lives; third death shows Game Over with both options functional (Start Over resets to opening screen, Quit exits); high score survives closing and relaunching the game and matches the best session score.
+
+---
+
 ## Summary of MVP Checkpoints
 | Stage | Testable Milestone |
 |---|---|
@@ -167,4 +183,4 @@ A polished, playable game matching every requirement in PLANNING.md.
 ---
 *Headless verification passed: ramp arithmetic exact at levels 1/5/9 (counts and speed caps); pop-up appears on pickup and expires; sfx no-op safe without audio files; 10-minute stability sim — zero exceptions, peak rain 56/600 drops, score always a multiple of 1000, deaths restart cleanly; 28-level progression run with per-transition cloud-count/speed checks.*
 
-*Status: **All six stages code-complete.** Stage 6 headless-verified; window launched for the user's final acceptance playtest (incl. real-time 60 FPS / 10-minute session check from the MVP checklist).*
+*Status: **COMPLETE** — all six stages plus the Refinement stage are done, headless-verified, and confirmed by the user's final playtest (lives flow, Game Over screen/menu, persistent high score). The game is feature-complete against PLANNING.md; further ideas can be tracked as a future Refinement round.*

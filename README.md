@@ -24,7 +24,8 @@ optional sound effects can be added later in `assets/sounds/` (see below).
 |---|---|
 | ← / → or A / D | Move left / right |
 | ↑ / W / Space | Jump |
-| Enter / Space | Start playing from the title screen |
+| Enter / Space | Start playing from the title screen; confirm on the Game Over menu |
+| ↑ / ↓ on Game Over | Choose *Start Over* or *Quit Game* |
 | R | Re-randomize the field (platforms, clouds, rain) |
 | F1 | Toggle debug asset-check screen |
 | ESC | Quit |
@@ -32,8 +33,12 @@ optional sound effects can be added later in `assets/sounds/` (see below).
 ## How to play
 
 - You start each level with **5 hearts**. Touching rain costs one heart; a
-  short invulnerability flicker follows each hit. Losing all hearts restarts
-  the current level.
+  short invulnerability flicker follows each hit. Losing all hearts costs one
+  of your **3 lives** and restarts the level (the HUD shows "N Lives Left").
+  Losing all three lives ends the run at the Game Over screen — *Start Over*
+  returns to the title screen, *Quit Game* exits.
+- Your best-ever score is kept in `highscore.md` in the game directory and
+  updated automatically whenever you beat it.
 - **Rainbows** appear randomly on platforms — each is worth **+1000 points**.
 - The **sun** super-power-up makes every cloud (and its rain) vanish and puts
   a rainbow on *every* platform for **15 seconds**, then the clouds return.

@@ -62,7 +62,7 @@
 
 ---
 ## Current Status (end of session 2026-12-13)
-- **All six stages code-complete**: full game loop from title screen through multi-level progression, plus Stage 6 polish — score pop-ups, optional sound hooks (`assets/sounds/`), per-level difficulty ramp (+clouds/+speed, capped), edge-case sweep, README. Headless-verified incl. a 10-minute stability sim and 28-level progression run; awaiting the user's final acceptance playtest.
+- **COMPLETE**: all six stages plus the Refinement round (lives with HUD text, Game Over screen with Start Over / Quit Game, persistent `highscore.md` high score) are code-complete, headless-verified, and confirmed by the user's final playtest. The game is feature-complete against this plan.
 - Run with `python main.py`; see `README.md` for controls and optional asset/sound replacements.
 - Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`, `powerups.py`, `states/`), sprite art in `assets/sprites/`.
 

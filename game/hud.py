@@ -31,6 +31,17 @@ def draw_hearts(screen: pygame.Surface, assets, hearts: int) -> None:
         x += config.TILE_SIZE + 4
 
 
+def draw_lives(screen: pygame.Surface, lives: int) -> None:
+    """Lives readout under the hearts row (Refinement stage).
+
+    Text form per user request, e.g. "3 Lives Left" — one life is lost each
+    time all hearts are exhausted; losing all three ends the run.
+    """
+    font = pygame.font.Font(None, 26)
+    text = font.render(f"{lives} Lives Left", True, (255, 255, 255))
+    screen.blit(text, (8, 42))
+
+
 def draw_score(screen: pygame.Surface, score: int, target: int) -> None:
     """Live score readout at top-right: current points vs level target."""
     font = pygame.font.Font(None, 30)

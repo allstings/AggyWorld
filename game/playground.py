@@ -13,7 +13,7 @@ import pygame
 
 from . import config
 from .clouds import RainSystem, spawn_clouds
-from .hud import ScorePopups, draw_bonus_timer, draw_hearts, draw_score
+from .hud import ScorePopups, draw_bonus_timer, draw_hearts, draw_lives, draw_score
 from .level import Level
 from .player import Player
 from .powerups import PowerUpSystem
@@ -26,6 +26,12 @@ class Playground:
         self.sfx = Sfx()            # optional sound hooks; silent when no files
         self.level_index = 0        # advanced by the Stage 5 state manager
         self.score = 0              # cumulative for the whole run (see new_field)
+        # Lives per RUN (Refinement stage): a Playground is recreated fresh from
+        # the start screen, so lives reset there — but survive level changes and
+        # death restarts within the run. All hearts lost => one life gone; all
+        # three lives gone flags `game_over` for the state manager.
+        self.lives = config.START_LIVES
+        self._game_over = False
         self.new_field()
 
     # ------------------------------------------------------------- lifecycle ---
@@ -67,6 +73,11 @@ class Playground:
     def completed(self) -> bool:
         return self.complete_timer is not None
 
+    @property
+    def game_over(self) -> bool:
+        """True once all lives are exhausted (state manager shows Game Over)."""
+        return self._game_over
+
     # --------------------------------------------------------------- updates ---
     def request_jump(self) -> None:
         if not self.failed and not self.completed:
@@ -78,6 +89,11 @@ class Playground:
                            self.player.rect.width - 12, self.player.rect.height - 12)
 
     def update(self, dt: float, keys: pygame.key.ScancodeWrapper) -> None:
+        # Final death: stay frozen — the state manager transitions to the
+        # Game Over screen (no level restart when lives are exhausted).
+        if self._game_over:
+            return
+
         # 'Level Failed' freeze + countdown, then full restart.
         if self.failed:
             self.fail_timer -= dt
@@ -140,6 +156,11 @@ class Playground:
             self.invuln_timer = config.INVULNERABLE_TIME
             self.sfx.play("hit")
             if self.hearts <= 0:
+                # Out of hearts: lose one life (Refinement). If that was the
+                # last life, flag game over instead of restarting the level.
+                self.lives -= 1
+                if self.lives <= 0:
+                    self._game_over = True
                 self.fail_timer = config.FAIL_SCREEN_DURATION
 
     def _rain_contact(self) -> bool:
@@ -162,6 +183,7 @@ class Playground:
             cloud.draw(screen)
 
         draw_hearts(screen, self.assets, max(0, self.hearts))
+        draw_lives(screen, self.lives)
         draw_score(screen, self.score, config.level_target_score(self.level_index))
         self.popups.draw(screen)
         if self.powerups.sun_active:
