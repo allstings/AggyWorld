@@ -162,6 +162,16 @@ Post-launch refinements, to be scheduled after user go-ahead.
 - [x] **Game Over screen**: implemented — new GAME_OVER state in `game/states/`: frozen final field dimmed behind "GAME OVER", final score, all-time high score, and a keyboard menu (UP/DOWN to choose, ENTER to confirm) with "Start Over" (returns to the opening screen for a fresh run) and "Quit Game" (exits).
 - [x] **High Score**: implemented — new `game/highscore.py` persists the best-ever score in `highscore.md` at the project root (`config.HIGH_SCORE_PATH`; created on first write, missing/corrupt file reads back as 0). Updated immediately whenever a run beats the stored best, so even quitting mid-run keeps the new best; shown on the Game Over screen.
 
+### Sound Enhancements (added after user playtest — complete)
+- [x] **Opening theme**: `theme_loop.ogg` loops on the title screen via `pygame.mixer.music` until the game starts or quits; it resumes whenever the player returns to the opening screen (e.g. via Start Over).
+- [x] **Game Over sting**: `game_over.ogg` plays the moment all lives are exhausted and the Game Over screen appears.
+- [x] **Menu clicks**: `menu_click.ogg` on Start at the title screen and on confirming either Start Over or Quit Game at the Game Over menu.
+- [x] **Jump sound**: `jump.ogg` plays only when a jump actually fires (grounded); mid-air key presses stay silent. `Player.jump()` now returns a bool to gate it.
+- [x] **Power-up countdown tick**: `powerup_countdown.ogg` plays once per second while the sun power-up timer counts down (`Playground._update_countdown_tick`, keyed off whole-second changes) and stops when the countdown ends — including cutting a still-ringing clip on level restart. The blip runs on its own mixer channel (`Sfx.play_tick`/`stop_tick`) so it plays **concurrently** with `pickup.ogg` or any other effect grabbed mid-countdown.
+- Supporting refactor: shared single-instance sound bank (`sfx.get_sfx()`) so Playground and GameManager load the files once; all new hooks follow the existing optional/silent-no-op pattern in `game/sfx.py`.
+
+**Sound MVP:** title theme loops on the opening screen and stops when play begins or the game quits; jump/menu/game-over cues fire at the right moments; one countdown blip per second during the sun bonus, stopping cleanly at expiry; missing files remain silent no-ops. Headless tests passed: full lifecycle with seven `.ogg` files present (title → play → jumps → 3 deaths → Game Over → Start Over → quit) and a tick-cadence test with all eight audio files present (exactly 15 ticks over the 15 s bonus, one stop at expiry, no late ticks).
+
 ### MVP (Refinement)
 A three-lives run plays through: hearts exhausted → life lost (HUD shows lives remaining); third death → Game Over screen offering Start Over / Quit; quitting or starting over returns to the opening screen with a fresh state. High score persists in `highscore.md` across game sessions and updates when beaten.
 
@@ -183,4 +193,4 @@ A three-lives run plays through: hearts exhausted → life lost (HUD shows lives
 ---
 *Headless verification passed: ramp arithmetic exact at levels 1/5/9 (counts and speed caps); pop-up appears on pickup and expires; sfx no-op safe without audio files; 10-minute stability sim — zero exceptions, peak rain 56/600 drops, score always a multiple of 1000, deaths restart cleanly; 28-level progression run with per-transition cloud-count/speed checks.*
 
-*Status: **COMPLETE** — all six stages plus the Refinement stage are done, headless-verified, and confirmed by the user's final playtest (lives flow, Game Over screen/menu, persistent high score). The game is feature-complete against PLANNING.md; further ideas can be tracked as a future Refinement round.*
+*Status: **COMPLETE** — all six stages plus the Refinement stage are done, headless-verified, and confirmed by the user's final playtest (lives flow, Game Over screen/menu, persistent high score). The Sound Enhancements round (theme loop, game-over sting, menu clicks, jump cue) is also code-complete, headless-verified with all seven audio files present, and awaiting the user's playtest confirmation. Further ideas can be tracked as a future Refinement round.*

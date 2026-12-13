@@ -19,6 +19,7 @@ import pygame
 
 from .. import config, highscore
 from ..playground import Playground
+from ..sfx import get_sfx
 
 START = "START"
 PLAYING = "PLAYING"
@@ -31,6 +32,7 @@ class GameManager:
     def __init__(self, assets):
         self.assets = assets
         self.state = START
+        self.sfx = get_sfx()                # shared bank: theme + UI sounds
         self.playground = Playground(assets)
         self.time = 0.0                      # drives the prompt pulse
         font = pygame.font.Font(None, 34)
@@ -39,11 +41,15 @@ class GameManager:
         self.high_score = highscore.load_high_score()
         # Game Over menu: 0 = Start Over, 1 = Quit Game.
         self.game_over_choice = 0
+        # Opening-screen theme loops until the game starts or quits
+        # (Sound Enhancements round); resumes whenever we return to title.
+        self.sfx.play_theme()
 
     # --------------------------------------------------------------- input ---
     def handle_key(self, key: int) -> bool:
         """Handle a KEYDOWN; returns True when the game should quit."""
         if key == pygame.K_ESCAPE:
+            self.sfx.stop_theme()           # quiet the theme on quit
             return True
         if self.state == START and key in (pygame.K_RETURN, pygame.K_SPACE):
             self.start_play()
@@ -59,14 +65,19 @@ class GameManager:
             self.game_over_choice = 1 - self.game_over_choice
             return False
         if key in (pygame.K_RETURN, pygame.K_SPACE):
+            self.sfx.play("menu_click")    # confirms either option
             if self.game_over_choice == 0:      # Start Over -> opening screen
                 self.state = START
+                self.sfx.play_theme()          # title music resumes
             else:                               # Quit Game
+                self.sfx.stop_theme()
                 return True
         return False
 
     def start_play(self) -> None:
         """ENTER/SPACE on the title page begins a fresh run from level 1."""
+        self.sfx.play("menu_click")        # Start selected on the title screen
+        self.sfx.stop_theme()              # theme ends when the game starts
         self.playground = Playground(self.assets)   # clean slate every run
         self.game_over_choice = 0
         self.state = PLAYING
@@ -82,8 +93,10 @@ class GameManager:
             if pg.score > self.high_score:
                 self.high_score = pg.score
                 highscore.save_high_score(self.high_score)
-            # All lives exhausted -> Game Over screen (frozen final field).
+            # All lives exhausted -> Game Over screen (frozen final field)
+            # with the game-over sting.
             if pg.game_over:
+                self.sfx.play("game_over")
                 self.game_over_choice = 0
                 self.state = GAME_OVER
 

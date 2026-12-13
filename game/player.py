@@ -36,11 +36,17 @@ class Player:
     def _sync_rect(self) -> None:
         self.rect.topleft = (int(round(self.x)), int(round(self.y)))
 
-    def jump(self) -> None:
-        """Apply a jump impulse if grounded (called on key-down, not held)."""
+    def jump(self) -> bool:
+        """Apply a jump impulse if grounded (called on key-down, not held).
+
+        Returns True when the jump actually fired so callers can cue effects
+        (e.g. the optional `jump.ogg` sound hook) only on real jumps.
+        """
         if self.on_ground:
             self.vy = -config.JUMP_STRENGTH
             self.on_ground = False
+            return True
+        return False
 
     # ----------------------------------------------------------- physics ---
     def update(self, dt: float, keys: pygame.key.ScancodeWrapper, platforms) -> None:

@@ -9,6 +9,8 @@ rainbow per platform for 15 s) and the escalating level-complete trigger
 """
 from __future__ import annotations
 
+import math
+
 import pygame
 
 from . import config
@@ -17,13 +19,13 @@ from .hud import ScorePopups, draw_bonus_timer, draw_hearts, draw_lives, draw_sc
 from .level import Level
 from .player import Player
 from .powerups import PowerUpSystem
-from .sfx import Sfx
+from .sfx import get_sfx
 
 
 class Playground:
     def __init__(self, assets):
         self.assets = assets
-        self.sfx = Sfx()            # optional sound hooks; silent when no files
+        self.sfx = get_sfx()        # shared sound bank; silent when no files
         self.level_index = 0        # advanced by the Stage 5 state manager
         self.score = 0              # cumulative for the whole run (see new_field)
         # Lives per RUN (Refinement stage): a Playground is recreated fresh from
@@ -64,6 +66,8 @@ class Playground:
         self.complete_timer: float | None = None  # not None while 'Level Complete' shows
         self.powerups = PowerUpSystem()
         self.popups = ScorePopups()
+        self._countdown_sec: int | None = None   # last second that ticked (sound hook)
+        self.sfx.stop_tick()                     # cut any blip still ringing
 
     @property
     def failed(self) -> bool:
@@ -81,7 +85,9 @@ class Playground:
     # --------------------------------------------------------------- updates ---
     def request_jump(self) -> None:
         if not self.failed and not self.completed:
-            self.player.jump()
+            # `jump()` only fires when grounded — the sound follows a real jump.
+            if self.player.jump():
+                self.sfx.play("jump")
 
     def _hitbox(self) -> pygame.Rect:
         """Slightly shrunk player rect so near-misses don't feel unfair."""
@@ -122,6 +128,7 @@ class Playground:
 
         sun_before = self.powerups.sun_active
         self.powerups.update(dt, self.level.platforms)
+        self._update_countdown_tick()
         if sun_before and not self.powerups.sun_active:
             # Sun bonus elapsed: the cloud enemies RETURN to the playfield —
             # a fresh plane-safe set so the field is dangerous again.
@@ -162,6 +169,22 @@ class Playground:
                 if self.lives <= 0:
                     self._game_over = True
                 self.fail_timer = config.FAIL_SCREEN_DURATION
+
+    def _update_countdown_tick(self) -> None:
+        """One `powerup_countdown.ogg` blip per elapsed second of the sun bonus.
+
+        Fires whenever the displayed whole-second changes while the power-up is
+        active, and cuts the (possibly longer-than-1 s) clip when the countdown
+        stops. Other effects play on separate mixer channels concurrently.
+        """
+        if self.powerups.sun_active:
+            second = math.ceil(self.powerups.bonus_timer or 0.0)
+            if second != self._countdown_sec:
+                self._countdown_sec = second
+                self.sfx.play_tick()
+        elif self._countdown_sec is not None:
+            self._countdown_sec = None
+            self.sfx.stop_tick()
 
     def _rain_contact(self) -> bool:
         box = self._hitbox()

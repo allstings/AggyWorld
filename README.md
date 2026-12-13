@@ -53,6 +53,14 @@ optional sound effects can be added later in `assets/sounds/` (see below).
   variants, rainbow, sun, and the full-page `title.png` start screen.
 - `heart.png` and `drop.png` are optional — generated placeholders are used
   until you drop real files with those names in.
-- Sound is optional: add `pickup.ogg`, `sun.ogg`, or `hit.ogg` to
-  `assets/sounds/` and they will play automatically (rainbow collected, sun
-  collected, rain hit). The game stays silent without them.
+- Sound is optional — drop any of these into `assets/sounds/` and they play
+  automatically; the game stays silent without them:
+  - `theme_loop.ogg` — opening-screen music (loops until the game starts or
+    quits; resumes when you return to the title)
+  - `menu_click.ogg` — Start on the title screen; Start Over / Quit Game on
+    the Game Over menu
+  - `game_over.ogg` — all lives exhausted
+  - `powerup_countdown.ogg` — one blip per second during the sun power-up
+    countdown; stops when it ends and plays alongside other effects
+  - `jump.ogg` — hero jumps
+  - `pickup.ogg`, `sun.ogg`, `hit.ogg` — rainbow, sun power-up, rain hit
