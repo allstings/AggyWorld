@@ -16,7 +16,7 @@ python main.py
 ```
 
 The game window is 608×800 (vertical). All art lives in `assets/sprites/`;
-optional sound effects can be added later in `assets/sounds/` (see below).
+optional sound effects can be modified later in `assets/sounds/` (see below).
 
 ## Building a standalone executable
 
