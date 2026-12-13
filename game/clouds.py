@@ -105,8 +105,13 @@ class RainSystem:
 
 
 def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int]) -> list[Cloud]:
-    """Create clouds at random vertical positions that don't overlap platforms.
+    """Create clouds at random vertical positions in platform-free horizontal bands.
 
+    Because clouds patrol the full screen width, a cloud must never share a
+    horizontal plane (vertical band) with any platform — otherwise it would fly
+    through bricks. Candidates are therefore rejected unless their entire
+    full-width sweep clears every platform's vertical band (with margin), so
+    clouds only ever exist in the open bands above/below platform rows.
     Clouds also avoid the area directly above the hero's spawn point so the
     player never starts under an immediate rain column.
     """
@@ -114,14 +119,19 @@ def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int]) -
     keep_clear = pygame.Rect(player_spawn[0] - 48, 0, 128, config.SCREEN_HEIGHT)
     clouds: list[Cloud] = []
     attempts = 0
-    while len(clouds) < count and attempts < 500:
+    while len(clouds) < count and attempts < 2000:
         attempts += 1
         x = random.uniform(0, config.SCREEN_WIDTH - Cloud.WIDTH)
-        y = random.uniform(config.TILE_SIZE, int(config.SCREEN_HEIGHT * 0.75))
-        rect = pygame.Rect(int(x), int(y), Cloud.WIDTH, Cloud.HEIGHT).inflate(margin * 2, margin * 2)
-        if keep_clear.colliderect(rect):
+        # Quantise y to whole pixels so the checked band and the cloud's actual
+        # position can never drift apart by sub-pixel amounts.
+        y = float(round(random.uniform(config.TILE_SIZE, config.SCREEN_HEIGHT - 2 * config.TILE_SIZE)))
+        band_top = y - margin
+        band_bottom = y + Cloud.HEIGHT + margin
+        # Full-width sweep must not share a horizontal plane with any platform.
+        if any(p.rect.top < band_bottom and p.rect.bottom > band_top for p in platforms):
             continue
-        if any(p.rect.colliderect(rect) for p in platforms):
+        rect = pygame.Rect(int(x), int(y), Cloud.WIDTH, Cloud.HEIGHT)
+        if keep_clear.colliderect(rect):
             continue
         # Keep clouds from stacking on top of each other.
         if any(abs(c.x - x) < Cloud.WIDTH and abs(c.y - y) < Cloud.HEIGHT for c in clouds):

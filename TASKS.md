@@ -61,6 +61,8 @@ Static single-screen level with bricks; star runs and jumps between platforms wi
 
 *Headless verification passed: spawn validity (no overlaps), 60 s patrol with 60 border reversals all exactly at edges, continuous emission, clean despawn at surfaces, full-scene render. **R** now resets field + clouds + rain.*
 
+*Playtest tuning (post-Stage-2): cloud patrol speeds reduced 50% (70–140 → **35–70 px/s**), rain fall speed reduced twice by 25% (380 → 285 → **214 px/s**). Cloud spawning reworked so clouds **never share a horizontal plane with any platform** — spawn candidates are rejected unless their full-width patrol sweep clears every platform's vertical band, so clouds only exist in open bands above/below brick rows and can never fly through bricks (fixed a sub-pixel int/float drift found by stress testing). Stage 2 MVP re-verified headlessly at new speeds: measured fall speed within jitter band, **30-seed × 5-cloud spawn stress test with zero plane conflicts**, bounded patrols, clean surface despawn, stability runs with zero leaks.*
+
 ### MVP (Stage 2)
 Clouds drift back and forth at random heights, visibly raining down while the player navigates platforms beneath them — no damage yet.
 
