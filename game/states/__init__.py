@@ -72,6 +72,8 @@ class GameManager:
             screen.blit(msg, msg.get_rect(center=(config.SCREEN_WIDTH // 2,
                                                   config.SCREEN_HEIGHT // 3)))
 
-        # Pulsing prompt: left side, ~two thirds of the way down.
+        # Pulsing prompt: left side, ~two thirds of the way down (nudged
+        # 20 px UP from that base position per user request).
         self._prompt.set_alpha(int(160 + 95 * math.sin(self.time * 4.0)))
-        screen.blit(self._prompt, self._prompt.get_rect(midleft=(32, int(config.SCREEN_HEIGHT * 2 / 3))))
+        screen.blit(self._prompt,
+                    self._prompt.get_rect(midleft=(32, int(config.SCREEN_HEIGHT * 2 / 3) - 20)))

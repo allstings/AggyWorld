@@ -119,7 +119,7 @@ Full scoring loop playable: collect rainbows for +1000 each, grab the sun to cle
 
 ### Tasks
 - [x] State manager (`game/states/` package): `START` → `PLAYING`; Stage 3 death-restart logic stays inside `PLAYING` (Playground), level-complete transitions handled there via `level_index`.
-- [x] Start screen: full-page user art **`title.png`** (608×800) with a pulsing "Press ENTER/SPACE to play" prompt on the **left side ~two thirds down**; text-only fallback if the art is ever missing. ENTER or SPACE starts a fresh run from level 1.
+- [x] Start screen: full-page user art **`title.png`** (608×800) with a pulsing "Press ENTER/SPACE to play" prompt on the **left side ~two thirds down** (nudged 20 px UP from that base position per user request); text-only fallback if the art is ever missing. ENTER or SPACE starts a fresh run from level 1.
 - [x] Multiple levels defined (platform layouts) with **rotating background colors** per level — `LAYOUT_0` + new `LAYOUT_1` cycled by level index; backgrounds rotate via the existing palette. *User-verified in playtest: LAYOUT_1 confirmed distinct and fair.*
 - [x] Level complete → advance to next level (new layout + new background color; reset player/clouds/hearts — score carries over cumulatively, see scoring note below). **End-of-levels decision: endless cycling** — layouts and backgrounds repeat after their lists are exhausted while targets keep escalating (no "You Win" screen); documented in PLANNING.md.
 
