@@ -1,9 +1,11 @@
 """AggyWorld — entry point.
 
-Stages 1–3 (see TASKS.md): single-screen playground with brick platforms, the
-hero star, patrolling rain clouds + rain particles, hearts HUD, damage with an
-invulnerability window, and death → level restart. Stage 0's debug asset screen
-is still available via F1. ESC quits everywhere.
+Stages 0–5 (see TASKS.md): start screen (title.png + pulsing play prompt) →
+single-screen playground with brick platforms, the hero star, patrolling rain
+clouds + rain particles, hearts/score HUD, damage with an invulnerability
+window, death → level restart, and level progression through rotating layouts
+and background colors. Stage 0's debug asset screen is still available via F1.
+ESC quits everywhere.
 """
 import sys
 
@@ -11,7 +13,7 @@ import pygame
 
 from game import config
 from game.assets import AssetError, load_assets
-from game.playground import Playground
+from game.states import PLAYING, GameManager
 
 
 def draw_debug_screen(screen: pygame.Surface, clock: pygame.time.Clock, assets) -> None:
@@ -63,7 +65,7 @@ def main() -> int:
         print(f"FATAL: {exc}", file=sys.stderr)
         return 1
 
-    playground = Playground(assets)
+    manager = GameManager(assets)
     show_debug = False
 
     while True:
@@ -72,15 +74,17 @@ def main() -> int:
                 pygame.quit()
                 return 0
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
+                if event.key == pygame.K_F1:
+                    show_debug = not show_debug
+                elif manager.handle_key(event.key):        # ESC (and start-screen keys)
                     pygame.quit()
                     return 0
-                elif event.key == pygame.K_F1:
-                    show_debug = not show_debug
-                elif not show_debug and event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
-                    playground.request_jump()
-                elif not show_debug and event.key == pygame.K_r:   # reset field + clouds + rain
-                    playground.new_field()
+                elif (not show_debug and manager.state == PLAYING
+                        and event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w)):
+                    manager.playground.request_jump()
+                elif (not show_debug and manager.state == PLAYING
+                        and event.key == pygame.K_r):     # reset field + clouds + rain
+                    manager.playground.new_field()
 
         if show_debug:
             draw_debug_screen(screen, clock, assets)
@@ -88,8 +92,8 @@ def main() -> int:
             clock.tick(config.FPS)
         else:
             dt = min(clock.tick(config.FPS) / 1000.0, 1 / 30.0)   # clamp frame hitches
-            playground.update(dt, pygame.key.get_pressed())
-            playground.draw(screen)
+            manager.update(dt, pygame.key.get_pressed())
+            manager.draw(screen)
             pygame.display.flip()
 
 

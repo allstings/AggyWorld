@@ -128,6 +128,15 @@ class Assets:
         # Rain droplets: optional file, placeholder fallback.
         self.drop = self._load_single_optional("drop.png", _placeholder_drop, "rain drop")
 
+        # Start-screen title page (user-supplied full 608x800 art). Optional:
+        # the start screen falls back to a text-only title if missing.
+        self.title: pygame.Surface | None = None
+        try:
+            self.title = load_image("title.png")
+            self._note("title", True, f"{self.title.get_width()}x{self.title.get_height()}")
+        except AssetError:
+            self._note("title", False, "text-only start screen fallback")
+
     # -- helpers ----------------------------------------------------------
     def _note(self, name: str, ok: bool, detail: str) -> None:
         line = f"  {name:<14} {'OK ' if ok else 'PLACEHOLDER'} ({detail})"

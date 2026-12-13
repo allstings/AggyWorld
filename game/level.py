@@ -72,6 +72,26 @@ class Level:
         (6, 7, 4),      # top center perch
     ]
 
+    # Second layout (Stage 5): same row structure so every platform stays
+    # within one jump of the row below, but a different column distribution
+    # for a visibly distinct playing field.
+    LAYOUT_1 = [
+        (24, 0, 19),    # ground floor (full width)
+        (21, 1, 5),     # lower left shelf
+        (21, 10, 7),    # lower right-center shelf
+        (18, 5, 6),     # mid-center ledge
+        (15, 0, 4),     # far mid-left
+        (15, 12, 5),    # mid-right
+        (12, 3, 5),     # upper left-center
+        (12, 11, 6),    # upper right
+        (9, 0, 4),      # high far-left
+        (9, 14, 4),     # high right
+        (6, 9, 4),      # top perch (right of center)
+    ]
+
+    # Layouts cycled by level index (Stage 5 progression).
+    LAYOUTS = [LAYOUT_0, LAYOUT_1]
+
     @property
     def spawn_point(self) -> tuple[int, int]:
         """Ground line (px y) and x where the hero starts standing.

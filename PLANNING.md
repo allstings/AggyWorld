@@ -15,13 +15,14 @@
 | Item | Effect |
 |---|---|
 | 🌈 Rainbow power-up | Appears randomly on the playfield; **+1000 points** per pickup. |
-| ☀️ Sun super-power-up | All cloud enemies vanish and **a rainbow appears on every platform for 30 seconds**, allowing rapid scoring. |
+| ☀️ Sun super-power-up | All cloud enemies vanish and **a rainbow appears on every platform for 15 seconds**, allowing rapid scoring. |
 
 ### Lives & Level Flow
 - Player starts each round with **5 hearts**.
 - Losing all hearts → the level restarts from the beginning.
 - A **level is completed at its target score**: 15000 points on level 1, growing by 15000 per subsequent level (30000, 45000, ...).
 - Score persists per level; levels rotate through different **background colors**.
+- End-of-levels behavior: **endless cycling** — platform layouts and background colors repeat once their lists are exhausted while target scores keep escalating (no "You Win" screen).
 
 ### Screens / Game States
 1. **Start screen** — title, brief instructions, press-key-to-play prompt.
@@ -49,7 +50,7 @@
 ## Project Objectives
 1. Produce a runnable, self-contained pygame game in this workspace (`D:\Temp\AggyWorld`).
 2. Implement core mechanics: player movement/jump physics, platform collision, patrolling clouds, downward rain particles, and heart/score HUD.
-3. Implement power-ups (rainbow +1000 pts; sun → clears clouds and spawns a rainbow on each platform for 30 s).
+3. Implement power-ups (rainbow +1000 pts; sun → clears clouds and spawns a rainbow on each platform for 15 s).
 4. Implement game flow: start screen → gameplay → level complete → next level (new background color) → restart-on-death loop.
 5. Keep the code clean, modular, and easily extensible for additional levels/sprites.
 
@@ -59,9 +60,9 @@
 3. Build player physics + platform collision first, then clouds/rain, power-ups, HUD, and screen flow in order.
 
 ---
-## Current Status (end of session 2026-12-12)
-- **Stages 0–4 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, hearts/damage/death-restart, and the Stage 4 scoring loop (rainbows +1000, sun super-power-up with 30 s all-platform rainbow bonus, escalating level targets: 15000 on level 1) — user-verified.
-- **Next up: Stage 5** — start screen, state manager and multi-level progression (see TASKS.md).
-- Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`), sprite art in `assets/sprites/`.
+## Current Status (end of session 2026-12-13)
+- **Stages 0–5 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, hearts/damage/death-restart, the Stage 4 scoring loop (rainbows +1000, sun super-power-up with 15 s all-platform rainbow bonus, escalating level targets: 15000 on level 1), and Stage 5 game states — start screen (`title.png` full-page art + pulsing play prompt) and multi-level progression (two layouts cycled with rotating background colors; endless cycling by design). Headless-verified; in user acceptance testing.
+- **Next up: Stage 6** — polish & final playtest (see TASKS.md).
+- Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`, `powerups.py`, `states/`), sprite art in `assets/sprites/`.
 
 *Plan reviewed and approved; execution tracked in TASKS.md.*

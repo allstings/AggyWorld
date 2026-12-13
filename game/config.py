@@ -17,7 +17,7 @@ LEVEL_TARGET_BASE = 15000          # points to complete level 1; target grows by
 START_HEARTS = 5                   # hearts at the start of every round
 
 # ------------------------------------------------------------- power-ups ---
-SUN_BONUS_DURATION = 30.0          # seconds: all clouds vanish, rainbow on each platform
+SUN_BONUS_DURATION = 15.0          # seconds: all clouds vanish, rainbow on each platform (reduced from 30 after playtest)
 RAINBOW_MAX_ACTIVE = 3             # concurrent random rainbow pickups
 RAINBOW_SPAWN_INTERVAL = 4.0       # seconds between spawn attempts
 SUN_SPAWN_INTERVAL = 18.0          # seconds between sun spawn attempts (normal mode)

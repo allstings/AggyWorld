@@ -4,7 +4,7 @@ Encapsulated as a class (Stage 3) so the full game loop — including damage,
 the invulnerability window and death → restart — can be simulated headlessly
 and later handed to the Stage 5 state manager. Stage 4 adds the scoring loop:
 rainbow pickups (+1000 each), the sun super-power-up (clears all clouds, one
-rainbow per platform for 30 s) and the escalating level-complete trigger
+rainbow per platform for 15 s) and the escalating level-complete trigger
 (15000 pts on level 1, +15000 per subsequent level).
 """
 from __future__ import annotations
@@ -27,8 +27,15 @@ class Playground:
 
     # ------------------------------------------------------------- lifecycle ---
     def new_field(self) -> None:
-        """(Re)start the level: fresh bricks/clouds/rain, full hearts."""
-        self.level = Level(self.assets.brick_variants, self.assets.brick_variants_margins)
+        """(Re)start the current level: fresh bricks/clouds/rain, full hearts.
+
+        The platform layout is chosen by `level_index` (cycled through the
+        defined layouts); death restarts re-use the SAME index, while the
+        completion flow advances it before calling this again.
+        """
+        layout = Level.LAYOUTS[self.level_index % len(Level.LAYOUTS)]
+        self.level = Level(self.assets.brick_variants, self.assets.brick_variants_margins,
+                           layout=layout)
         self.player = Player(self.assets, self.level.spawn_point)
         self.clouds = spawn_clouds(config.CLOUD_COUNT, self.assets,
                                    self.level.platforms, self.level.spawn_point)
@@ -66,11 +73,14 @@ class Playground:
                 self.new_field()
             return
 
-        # 'Level Complete' freeze + countdown (placeholder transition until the
-        # Stage 5 state manager wires real level progression).
+        # 'Level Complete' freeze + countdown, then advance to the next level
+        # (new layout via level_index, new rotating background color; score and
+        # hearts reset per level). Layouts/backgrounds cycle endlessly — see
+        # PLANNING.md's end-of-levels note.
         if self.completed:
             self.complete_timer -= dt
             if self.complete_timer <= 0:
+                self.level_index += 1
                 self.new_field()
             return
 
