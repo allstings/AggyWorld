@@ -21,7 +21,8 @@
 - Player starts each round with **5 hearts**.
 - Losing all hearts → the level restarts from the beginning.
 - A **level is completed at its target score**: 15000 points on level 1, growing by 15000 per subsequent level (30000, 45000, ...).
-- Score persists per level; levels rotate through different **background colors**.
+- Score is **cumulative for the whole run**: level targets are absolute thresholds (level n completes at 15000 × n total), so level 2 starts with the 15000 already earned and finishing level 5 means a final score of 75000. Score is not rolled back on death; only a fresh run restarts at 0.
+- Levels rotate through different **background colors**.
 - End-of-levels behavior: **endless cycling** — platform layouts and background colors repeat once their lists are exhausted while target scores keep escalating (no "You Win" screen).
 
 ### Screens / Game States

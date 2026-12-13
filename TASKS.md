@@ -81,7 +81,7 @@ Clouds drift back and forth at random heights, visibly raining down while the pl
 ### Tasks
 - [x] Heart HUD (`game/hud.py`): render 5 heart sprites at top of screen reflecting current lives; spent hearts shown as darkened placeholder variants (swap in final `heart.png` art when ready).
 - [x] Rain–player collision detection with player hitbox shrunk 6 px inside the sprite rect for fairness; on hit: lose one heart, update HUD, 1.5 s invulnerability window (`INVULNERABLE_TIME`) with 10 Hz flicker to avoid instant multi-hits.
-- [x] Death state: when hearts reach 0 → "Level Failed! Restarting level..." overlay frozen for 2.5 s (`FAIL_SCREEN_DURATION`), then the level auto-restarts (player respawned flush on ground, clouds re-spawned plane-safe, rain cleared, 5 hearts restored; per-level score resets per PLANNING.md).
+- [x] Death state: when hearts reach 0 → "Level Failed! Restarting level..." overlay frozen for 2.5 s (`FAIL_SCREEN_DURATION`), then the level auto-restarts (player respawned flush on ground, clouds re-spawned plane-safe, rain cleared, 5 hearts restored; score is cumulative and NOT rolled back — see Stage 5 scoring note).
 
 *Headless verification passed: single hit = −1 heart with invuln window absorbing extra drops and no double-hits; death → frozen fail state → clean auto-restart (~2.5 s) at full hearts; 3 repeated death cycles clean; flicker/HUD render OK; 15 s random-input fuzz clean. Scene logic encapsulated in `game/playground.py` (also groundwork for Stage 5 state manager). Note: with the hero standing perfectly still, ambient clouds eventually rain over the spawn area and can drain hearts — by design (dodge!), worth confirming feel in playtest.*
 
@@ -121,14 +121,18 @@ Full scoring loop playable: collect rainbows for +1000 each, grab the sun to cle
 - [x] State manager (`game/states/` package): `START` → `PLAYING`; Stage 3 death-restart logic stays inside `PLAYING` (Playground), level-complete transitions handled there via `level_index`.
 - [x] Start screen: full-page user art **`title.png`** (608×800) with a pulsing "Press ENTER/SPACE to play" prompt on the **left side ~two thirds down**; text-only fallback if the art is ever missing. ENTER or SPACE starts a fresh run from level 1.
 - [x] Multiple levels defined (platform layouts) with **rotating background colors** per level — `LAYOUT_0` + new `LAYOUT_1` cycled by level index; backgrounds rotate via the existing palette. *User-verified in playtest: LAYOUT_1 confirmed distinct and fair.*
-- [x] Level complete → advance to next level (new layout + new background color; reset player/clouds/score-per-level). **End-of-levels decision: endless cycling** — layouts and backgrounds repeat after their lists are exhausted while targets keep escalating (no "You Win" screen); documented in PLANNING.md.
+- [x] Level complete → advance to next level (new layout + new background color; reset player/clouds/hearts — score carries over cumulatively, see scoring note below). **End-of-levels decision: endless cycling** — layouts and backgrounds repeat after their lists are exhausted while targets keep escalating (no "You Win" screen); documented in PLANNING.md.
 
-*Headless verification passed: title.png loads at 608×800; START renders and ENTER/SPACE begin gameplay from a clean slate; ESC quits; completing level 1 advances to level index 1 with a DIFFERENT platform layout, rotated background color, score 0 / 5 hearts, no leaked rain or duplicate clouds (checked on the exact advance frame); death restart keeps the SAME level index and fully resets; render smoke in both states.*
+*Headless verification passed: title.png loads at 608×800; START renders and ENTER/SPACE begin gameplay from a clean slate; ESC quits; completing level 1 advances to level index 1 with a DIFFERENT platform layout, rotated background color, no leaked rain or duplicate clouds (checked on the exact advance frame); death restart keeps the SAME level index and fully resets; render smoke in both states.*
+
+*Bugfix (user-reported, post-Stage-5): when the sun bonus elapsed, the cloud enemies never came back — the level continued with an empty sky. `Playground` now detects the bonus-expiry transition and re-spawns a fresh plane-safe cloud set (`CLOUD_COUNT`) so the field is dangerous again; returned clouds respect all spawn rules (plane clearance, ground buffer, max-two-per-plane) and resume raining. Verified headlessly: clouds stay absent through the full 15 s window, return at expiry with rain resuming, and a second sun cycle works identically.*
+
+*Scoring fix (user request, post-Stage-5): score is now **cumulative for the whole run** instead of resetting per level — level targets act as absolute thresholds. Level 1 completes at 15000 total; level 2 BEGINS with those 15000 points and completes at 30000; finishing level 5 means a final score of **75000**. Score is also not rolled back on death restart (only hearts/field reset); only a fresh run from the start screen begins back at 0. Verified headlessly: L1→L2 advance keeps score 15000, second completion fires exactly at cumulative 30000, HUD shows `Score 15000 / 30000` on level 2.*
 
 ### MVP (Stage 5)
 Full loop: start screen → play level 1 → complete at its target (15000 pts) → level 2 (target 30000) with different layout and background color → die/restart works throughout.
 
-**Acceptance test:** Start screen launches gameplay on key press; completing a level visibly changes both platform layout and background color; dying mid-level restarts that level correctly; returning to the start screen (if supported) fully resets state; no state leakage between levels (leftover particles, score, clouds).
+**Acceptance test:** Start screen launches gameplay on key press; completing a level visibly changes both platform layout and background color and carries the score over cumulatively (level 2 starts at 15000 / target 30000); dying mid-level restarts that level correctly; returning to the start screen (if supported) fully resets state; no unintended state leakage between levels (leftover particles, clouds).
 
 ---
 

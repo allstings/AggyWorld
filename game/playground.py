@@ -23,6 +23,7 @@ class Playground:
     def __init__(self, assets):
         self.assets = assets
         self.level_index = 0        # advanced by the Stage 5 state manager
+        self.score = 0              # cumulative for the whole run (see new_field)
         self.new_field()
 
     # ------------------------------------------------------------- lifecycle ---
@@ -43,7 +44,12 @@ class Playground:
         self.hearts = config.START_HEARTS
         self.invuln_timer = 0.0
         self.fail_timer: float | None = None   # not None while 'Level Failed' shows
-        self.score = 0
+        # Score is CUMULATIVE for the whole run (user decision): it is never
+        # reset between levels or on death restart. Level targets are absolute
+        # thresholds — level n completes at 15000 x n points total, so level 2
+        # starts with the 15000 already earned, and finishing level 5 means a
+        # final score of 75000. Only a fresh run (new Playground from the start
+        # screen) begins back at 0.
         self.complete_timer: float | None = None  # not None while 'Level Complete' shows
         self.powerups = PowerUpSystem()
 
@@ -74,9 +80,9 @@ class Playground:
             return
 
         # 'Level Complete' freeze + countdown, then advance to the next level
-        # (new layout via level_index, new rotating background color; score and
-        # hearts reset per level). Layouts/backgrounds cycle endlessly — see
-        # PLANNING.md's end-of-levels note.
+        # (new layout via level_index, new rotating background color; hearts
+        # reset per level, score carries over cumulatively). Layouts/backgrounds
+        # cycle endlessly — see PLANNING.md's end-of-levels note.
         if self.completed:
             self.complete_timer -= dt
             if self.complete_timer <= 0:
@@ -91,7 +97,14 @@ class Playground:
         for cloud in self.clouds:
             cloud.update(dt, self.rain)
         self.rain.update(dt, self.level.platforms)
+
+        sun_before = self.powerups.sun_active
         self.powerups.update(dt, self.level.platforms)
+        if sun_before and not self.powerups.sun_active:
+            # Sun bonus elapsed: the cloud enemies RETURN to the playfield —
+            # a fresh plane-safe set so the field is dangerous again.
+            self.clouds = spawn_clouds(config.CLOUD_COUNT, self.assets,
+                                       self.level.platforms, self.level.spawn_point)
 
         # Pickups: rainbows score; the sun clears all clouds and starts bonus.
         for kind in self.powerups.collect(self.player.rect):
