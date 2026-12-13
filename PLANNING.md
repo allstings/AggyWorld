@@ -62,7 +62,7 @@
 
 ---
 ## Current Status (end of session 2026-12-13)
-- **COMPLETE**: all six stages plus the Refinement round (lives with HUD text, Game Over screen with Start Over / Quit Game, persistent `highscore.md` high score) are code-complete, headless-verified, and confirmed by the user's final playtest. The game is feature-complete against this plan.
+- **COMPLETE**: all six stages plus post-launch rounds — Refinement (lives with HUD text, Game Over screen with Start Over / Quit Game, persistent `highscore.md` high score), full sound integration (theme loop, A/B per-level tunes, menu/jump/game-over/countdown cues from ten optional `.ogg` files), ESC quit-confirmation during play, and standalone PyInstaller packaging (`AggyWorld.spec` → single-file exe) — are code-complete, headless-verified, build-tested, and confirmed by the user's playtests. The game is feature-complete against this plan.
 - Run with `python main.py`; see `README.md` for controls and optional asset/sound replacements.
 - Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`, `powerups.py`, `states/`), sprite art in `assets/sprites/`.
 

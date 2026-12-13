@@ -18,6 +18,25 @@ python main.py
 The game window is 608×800 (vertical). All art lives in `assets/sprites/`;
 optional sound effects can be added later in `assets/sounds/` (see below).
 
+## Building a standalone executable
+
+With **PyInstaller** installed (`pip install pyinstaller`), run from the
+project root:
+
+```bash
+pyinstaller AggyWorld.spec
+```
+
+This produces a single-file `dist/AggyWorld.exe` with all sprites and sounds
+bundled inside. Notes:
+
+- The exe resolves bundled assets automatically (no `assets/` folder needed
+  next to it) and works from any working directory.
+- Your high score is saved to `highscore.md` **next to the executable** on
+  first new best, so keep the exe in a writable folder.
+- Built windowed (no console). If you ever need crash output while
+  troubleshooting, set `console=True` in `AggyWorld.spec` and rebuild.
+
 ## Controls
 
 | Key | Action |
@@ -28,7 +47,7 @@ optional sound effects can be added later in `assets/sounds/` (see below).
 | ↑ / ↓ on Game Over | Choose *Start Over* or *Quit Game* |
 | R | Re-randomize the field (platforms, clouds, rain) |
 | F1 | Toggle debug asset-check screen |
-| ESC | Quit |
+| ESC | During play: quit confirmation (*Yes, Quit* / *No, Continue*, UP/DOWN + ENTER; ESC again cancels). Otherwise: quit. |
 
 ## How to play
 
@@ -57,6 +76,8 @@ optional sound effects can be added later in `assets/sounds/` (see below).
   automatically; the game stays silent without them:
   - `theme_loop.ogg` — opening-screen music (loops until the game starts or
     quits; resumes when you return to the title)
+  - `tune_level_a.ogg` / `tune_level_b.ogg` — per-level background tunes that
+    loop during play, alternating by level (level 1 = a, level 2 = b, …)
   - `menu_click.ogg` — Start on the title screen; Start Over / Quit Game on
     the Game Over menu
   - `game_over.ogg` — all lives exhausted

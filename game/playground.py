@@ -116,6 +116,9 @@ class Playground:
             if self.complete_timer <= 0:
                 self.level_index += 1
                 self.new_field()
+                # New level -> swap the looping background tune (a/b alternates
+                # by level; mid-level death restarts deliberately keep playing).
+                self.sfx.play_level_tune(self.level_index)
             return
 
         if self.invuln_timer > 0:

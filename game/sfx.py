@@ -19,6 +19,10 @@ Expected filenames (all optional):
                    other effects (e.g. a pickup grabbed mid-countdown)
   theme_loop.ogg   opening-screen music, looped via pygame.mixer.music until
                    the game starts or quits (resumes when returning to title)
+  tune_level_a.ogg / tune_level_b.ogg
+                   per-level background tunes on the same music channel,
+                   alternating by level (level 1 = a, level 2 = b, …); they
+                   loop from level start until the next level begins
 
 A shared bank is handed out by `get_sfx()` so Playground and GameManager use
 one instance instead of loading the files twice.
@@ -29,10 +33,15 @@ import os
 
 import pygame
 
-SOUND_DIR = os.path.join("assets", "sounds")
+from . import config
+
+# Bundle-aware: resolves from the PyInstaller bundle when frozen.
+SOUND_DIR = os.path.join(config.RESOURCE_DIR, "assets", "sounds")
 HOOK_NAMES = ("pickup", "sun", "hit", "jump", "menu_click", "game_over",
               "powerup_countdown")
 THEME_NAME = "theme_loop"
+# Per-level background tunes, alternating by level parity (level 1 -> a, ...).
+LEVEL_TUNES = ("tune_level_a.ogg", "tune_level_b.ogg")
 
 
 class Sfx:
@@ -86,10 +95,10 @@ class Sfx:
             except pygame.error:
                 pass
 
-    # ------------------------------------------------------- theme music ----
-    def play_theme(self) -> None:
-        """Loop `theme_loop.ogg` on the opening screen (infinite loop)."""
-        path = os.path.join(SOUND_DIR, f"{THEME_NAME}.ogg")
+    # ------------------------------------------------------- music channel --
+    def _loop_track(self, filename: str) -> None:
+        """Load and infinitely loop one file on the shared music channel."""
+        path = os.path.join(SOUND_DIR, filename)
         if not os.path.isfile(path):
             return
         try:
@@ -98,8 +107,20 @@ class Sfx:
         except pygame.error:
             pass
 
-    def stop_theme(self) -> None:
-        """Stop the opening-screen theme (game start, quit, or leaving title)."""
+    def play_theme(self) -> None:
+        """Loop `theme_loop.ogg` on the opening screen (infinite loop)."""
+        self._loop_track(f"{THEME_NAME}.ogg")
+
+    def play_level_tune(self, level_index: int) -> None:
+        """Loop the background tune for a 0-based level index (a/b alternation).
+
+        Level 1 plays `tune_level_a.ogg`, level 2 `tune_level_b.ogg`, and so on,
+        cycling endlessly. The previous track is replaced automatically.
+        """
+        self._loop_track(LEVEL_TUNES[level_index % len(LEVEL_TUNES)])
+
+    def stop_music(self) -> None:
+        """Stop whatever loops on the music channel (theme or level tune)."""
         try:
             pygame.mixer.music.stop()
         except pygame.error:

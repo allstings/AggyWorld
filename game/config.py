@@ -1,8 +1,13 @@
 """AggyWorld configuration constants.
 
 Single source of truth for gameplay/display settings (see PLANNING.md).
+
+Also resolves resource locations for both development and PyInstaller-frozen
+builds: bundled read-only assets come from the bundle root (`sys._MEIPASS`),
+while writable user files (the high score) live next to the executable.
 """
 import os
+import sys
 
 # ---------------------------------------------------------------- display ---
 TILE_SIZE = 32                      # every sprite is 32x32 px
@@ -51,13 +56,29 @@ DIFFICULTY_SPEED_STEP = 0.15            # patrol-speed multiplier gain per level
 DIFFICULTY_SPEED_CAP_MULT = 2.0         # hard cap on the speed multiplier
 
 # --------------------------------------------------------------- assets ----
+def _bundle_root() -> str:
+    """Read-only resource root: PyInstaller bundle when frozen, else project."""
+    if getattr(sys, "frozen", False):
+        return getattr(sys, "_MEIPASS",
+                       os.path.dirname(os.path.abspath(sys.executable)))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _app_root() -> str:
+    """Writable app root for user files: folder holding the executable."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 # `assets/` will eventually hold sounds, fonts and backgrounds too.
-ASSET_DIR = os.path.join("assets", "sprites")
+RESOURCE_DIR = _bundle_root()
+ASSET_DIR = os.path.join(RESOURCE_DIR, "assets", "sprites")
 
 # All-time high score persistence (Refinement stage): plain-markdown file in
-# the game directory (project root), created on first write if missing.
-HIGH_SCORE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                               "highscore.md")
+# the game directory (next to the executable), created on first write if
+# missing. Deliberately NOT inside the bundle so it survives restarts.
+HIGH_SCORE_PATH = os.path.join(_app_root(), "highscore.md")
 
 # Per-level rotating background colors (cycled by level index).
 LEVEL_BACKGROUNDS = [
