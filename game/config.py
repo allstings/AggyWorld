@@ -33,6 +33,7 @@ CLOUD_MIN_SPEED = 35               # px/s, slowest patrol speed (reduced 50% aft
 CLOUD_MAX_SPEED = 70               # px/s, fastest patrol speed (reduced 50% after playtest)
 CLOUD_ANIM_FPS = 6.0               # cloud sprite animation cycle speed
 CLOUD_SPAWN_MARGIN = 6             # px clearance kept around platforms when spawning
+CLOUD_MAX_PER_PLANE = 2            # max enemy clouds sharing any horizontal plane (anti-bunching)
 RAIN_INTERVAL = 0.12               # seconds between a cloud's droplet emissions
 RAIN_FALL_SPEED = 214              # px/s downward rain velocity (± jitter; reduced a further 25% after playtest)
 MAX_RAIN_DROPS = 600               # hard cap on active particles

@@ -113,9 +113,42 @@ def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int]) -
     full-width sweep clears every platform's vertical band (with margin), so
     clouds only ever exist in the open bands above/below platform rows.
     Clouds also avoid the area directly above the hero's spawn point so the
-    player never starts under an immediate rain column.
+    player never starts under an immediate rain column, and they never spawn
+    near the bottom of the screen: a cloud must sit at least one horizontal
+    plane (one tile row) ABOVE the lowest surface — i.e. above the ground line
+    where the player spawns — so enemies always start on a plane higher up.
+    At most CLOUD_MAX_PER_PLANE clouds may share any horizontal plane, to
+    avoid enemy bunching. Each open vertical band counts as one plane regardless
+    of its height (e.g. the whole region above the topmost platform row).
     """
     margin = config.CLOUD_SPAWN_MARGIN
+    # Lowest surface in the level (the ground floor the hero stands on).
+    lowest_top = max(p.rect.top for p in platforms)
+    # Open vertical ranges between merged platform bands — each range is ONE
+    # horizontal plane, including tall ones such as the whole region above the
+    # topmost platform row.
+    occupied = sorted((p.rect.top, p.rect.bottom) for p in platforms)
+    merged: list[list[int]] = []
+    for top, bottom in occupied:
+        if merged and top <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], bottom)
+        else:
+            merged.append([top, bottom])
+    planes: list[tuple[int, int]] = []
+    prev_end = 0
+    for top, bottom in merged:
+        if top > prev_end:
+            planes.append((prev_end, top))
+        prev_end = max(prev_end, bottom)
+    if prev_end < config.SCREEN_HEIGHT:
+        planes.append((prev_end, config.SCREEN_HEIGHT))
+
+    def plane_of(y: float) -> int:
+        for i, (start, end) in enumerate(planes):
+            if start <= y < end:
+                return i
+        return -1
+
     keep_clear = pygame.Rect(player_spawn[0] - 48, 0, 128, config.SCREEN_HEIGHT)
     clouds: list[Cloud] = []
     attempts = 0
@@ -127,11 +160,22 @@ def spawn_clouds(count: int, assets, platforms, player_spawn: tuple[int, int]) -
         y = float(round(random.uniform(config.TILE_SIZE, config.SCREEN_HEIGHT - 2 * config.TILE_SIZE)))
         band_top = y - margin
         band_bottom = y + Cloud.HEIGHT + margin
+        # No spawning at the bottom of the screen: stay one plane above ground.
+        if band_bottom > lowest_top - config.TILE_SIZE:
+            continue
         # Full-width sweep must not share a horizontal plane with any platform.
         if any(p.rect.top < band_bottom and p.rect.bottom > band_top for p in platforms):
             continue
         rect = pygame.Rect(int(x), int(y), Cloud.WIDTH, Cloud.HEIGHT)
         if keep_clear.colliderect(rect):
+            continue
+        # Anti-bunching: at most CLOUD_MAX_PER_PLANE clouds per horizontal
+        # plane. Each open vertical band counts as ONE plane regardless of its
+        # height — including the tall band above the topmost platform row.
+        idx = plane_of(y)
+        if idx < 0:
+            continue
+        if sum(1 for c in clouds if plane_of(c.y) == idx) >= config.CLOUD_MAX_PER_PLANE:
             continue
         # Keep clouds from stacking on top of each other.
         if any(abs(c.x - x) < Cloud.WIDTH and abs(c.y - y) < Cloud.HEIGHT for c in clouds):
