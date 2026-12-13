@@ -1,8 +1,9 @@
 """AggyWorld — entry point.
 
-Stage 1 (see TASKS.md): single-screen playground with brick platforms and the
-hero star running/jumping with solid collision. Stage 0's debug asset screen
-is still available via F1 for quick art checks. ESC quits everywhere.
+Stages 1–3 (see TASKS.md): single-screen playground with brick platforms, the
+hero star, patrolling rain clouds + rain particles, hearts HUD, damage with an
+invulnerability window, and death → level restart. Stage 0's debug asset screen
+is still available via F1. ESC quits everywhere.
 """
 import sys
 
@@ -10,9 +11,7 @@ import pygame
 
 from game import config
 from game.assets import AssetError, load_assets
-from game.clouds import RainSystem, spawn_clouds
-from game.level import Level
-from game.player import Player
+from game.playground import Playground
 
 
 def draw_debug_screen(screen: pygame.Surface, clock: pygame.time.Clock, assets) -> None:
@@ -64,11 +63,7 @@ def main() -> int:
         print(f"FATAL: {exc}", file=sys.stderr)
         return 1
 
-    # Stage 1/2 playground state.
-    level = Level(assets.brick_variants, assets.brick_variants_margins)
-    player = Player(assets, level.spawn_point)
-    clouds = spawn_clouds(config.CLOUD_COUNT, assets, level.platforms, level.spawn_point)
-    rain = RainSystem()
+    playground = Playground(assets)
     show_debug = False
 
     while True:
@@ -83,31 +78,19 @@ def main() -> int:
                 elif event.key == pygame.K_F1:
                     show_debug = not show_debug
                 elif not show_debug and event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
-                    player.jump()
+                    playground.request_jump()
                 elif not show_debug and event.key == pygame.K_r:   # reset field + clouds + rain
-                    level = Level(assets.brick_variants, assets.brick_variants_margins)
-                    player.reset()
-                    clouds[:] = spawn_clouds(config.CLOUD_COUNT, assets, level.platforms, level.spawn_point)
-                    rain.drops.clear()
+                    playground.new_field()
 
         if show_debug:
             draw_debug_screen(screen, clock, assets)
+            pygame.display.flip()
+            clock.tick(config.FPS)
         else:
             dt = min(clock.tick(config.FPS) / 1000.0, 1 / 30.0)   # clamp frame hitches
-            screen.fill(config.level_background(0))
-            level.draw(screen, assets.brick_variants)
-            player.update(dt, pygame.key.get_pressed(), level.platforms)
-            for cloud in clouds:
-                cloud.update(dt, rain)
-            rain.update(dt, level.platforms)
-            rain.draw(screen, assets.drop)
-            player.draw(screen)
-            for cloud in clouds:
-                cloud.draw(screen)
-
-        pygame.display.flip()
-        if show_debug:
-            clock.tick(config.FPS)
+            playground.update(dt, pygame.key.get_pressed())
+            playground.draw(screen)
+            pygame.display.flip()
 
 
 if __name__ == "__main__":

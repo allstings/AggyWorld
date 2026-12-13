@@ -74,8 +74,12 @@ class Level:
 
     @property
     def spawn_point(self) -> tuple[int, int]:
-        """Pixel position where the hero starts standing on the ground."""
-        return (9 * config.TILE_SIZE, 23 * config.TILE_SIZE)  # tile col 9, resting on row 24
+        """Ground line (px y) and x where the hero starts standing.
+
+        `Player.reset()` places the rect so its BOTTOM sits exactly on this
+        ground line — i.e. feet flush with the top of row 24, no spawn drop.
+        """
+        return (9 * config.TILE_SIZE, 24 * config.TILE_SIZE)  # tile col 9; ground surface = top of row 24
 
     def __init__(self, brick_variants: list[pygame.Surface],
                  brick_margins: list[tuple[int, int]] | None = None,

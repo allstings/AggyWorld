@@ -25,7 +25,8 @@ RAINBOW_SPAWN_INTERVAL = 4.0       # seconds between spawn attempts
 PLAYER_SPEED = 260                 # px/s horizontal movement
 JUMP_STRENGTH = 580                # initial upward jump velocity (px/s)
 GRAVITY = 1600                     # downward acceleration (px/s^2)
-INVULNERABLE_TIME = 1.5            # seconds of mercy after taking rain damage
+INVULNERABLE_TIME = 1.5            # seconds of mercy (flicker) after taking rain damage
+FAIL_SCREEN_DURATION = 2.5         # seconds the 'Level Failed' message shows before restart
 
 CLOUD_COUNT = 5                    # rain clouds patrolling the playfield
 CLOUD_MIN_SPEED = 35               # px/s, slowest patrol speed (reduced 50% after playtest)

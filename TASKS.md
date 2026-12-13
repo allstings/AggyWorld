@@ -75,9 +75,11 @@ Clouds drift back and forth at random heights, visibly raining down while the pl
 **Goal:** Losing is possible.
 
 ### Tasks
-- [ ] Heart HUD: render 5 heart sprites at top of screen reflecting current lives.
-- [ ] Rain–player collision detection; on hit: lose one heart, update HUD, brief invulnerability window (e.g., ~1–2 s flicker) to avoid instant multi-hits.
-- [ ] Death state: when hearts reach 0 → "Level Failed" indication and restart the level (reset player position, clouds, rain, hearts; keep it simple — score resets per PLANNING.md's per-level scoring).
+- [x] Heart HUD (`game/hud.py`): render 5 heart sprites at top of screen reflecting current lives; spent hearts shown as darkened placeholder variants (swap in final `heart.png` art when ready).
+- [x] Rain–player collision detection with player hitbox shrunk 6 px inside the sprite rect for fairness; on hit: lose one heart, update HUD, 1.5 s invulnerability window (`INVULNERABLE_TIME`) with 10 Hz flicker to avoid instant multi-hits.
+- [x] Death state: when hearts reach 0 → "Level Failed! Restarting level..." overlay frozen for 2.5 s (`FAIL_SCREEN_DURATION`), then the level auto-restarts (player respawned flush on ground, clouds re-spawned plane-safe, rain cleared, 5 hearts restored; per-level score resets per PLANNING.md).
+
+*Headless verification passed: single hit = −1 heart with invuln window absorbing extra drops and no double-hits; death → frozen fail state → clean auto-restart (~2.5 s) at full hearts; 3 repeated death cycles clean; flicker/HUD render OK; 15 s random-input fuzz clean. Scene logic encapsulated in `game/playground.py` (also groundwork for Stage 5 state manager). Note: with the hero standing perfectly still, ambient clouds eventually rain over the spawn area and can drain hearts — by design (dodge!), worth confirming feel in playtest.*
 
 ### MVP (Stage 3)
 Player can lose hearts from rain, see the HUD update, die at zero hearts, and have the level restart cleanly.
@@ -149,4 +151,4 @@ A polished, playable game matching every requirement in PLANNING.md.
 | 6 | Polished full-requirements playtest pass |
 
 ---
-*Status: Stages 0–2 complete and **user-verified** (incl. Stage 1 bugfixes and Stage 2 clouds/rain). Headless checks all green. Next session begins with **Stage 3 — hearts, damage & death/restart**.*
+*Status: Stages 0–3 code-complete; Stage 3 headless-verified and window launched for user acceptance testing. Next up after verification: **Stage 4 — power-ups (rainbows & sun)**.*
