@@ -3,8 +3,9 @@
 A single-screen, sprite-based platformer built with Python and pygame. Guide the
 hero star across brick platforms, dodge patrolling rain clouds and their rain,
 collect rainbow power-ups for points, and grab the sun to turn the tables on
-the sky. See `PLANNING.md` for the full design and `TASKS.md` for the staged
-development plan.
+the sky.
+
+My kid wanted a game.
 
 ## Running the game
 
