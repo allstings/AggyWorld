@@ -31,10 +31,10 @@ def draw_hearts(screen: pygame.Surface, assets, hearts: int) -> None:
         x += config.TILE_SIZE + 4
 
 
-def draw_score(screen: pygame.Surface, score: int) -> None:
+def draw_score(screen: pygame.Surface, score: int, target: int) -> None:
     """Live score readout at top-right: current points vs level target."""
     font = pygame.font.Font(None, 30)
-    text = font.render(f"Score {score} / {config.LEVEL_TARGET_SCORE}", True, (255, 255, 255))
+    text = font.render(f"Score {score} / {target}", True, (255, 255, 255))
     screen.blit(text, text.get_rect(topright=(config.SCREEN_WIDTH - 8, 12)))
 
 

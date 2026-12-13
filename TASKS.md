@@ -98,16 +98,18 @@ Player can lose hearts from rain, see the HUD update, die at zero hearts, and ha
 
 ### Tasks
 - [x] Rainbow pickup spawner (`game/powerups.py`): rainbows rest exactly on random platform surfaces (reachable by jumping, never inside bricks or off-screen), max `RAINBOW_MAX_ACTIVE = 3` at once, spawn timer + TTL despawn (`RAINBOW_TTL = 12 s`) with overlap-rejecting placement.
-- [x] Rainbow pickup: **+1000 points** on collection; live HUD score readout top-right (`Score N / 5000`).
+- [x] Rainbow pickup: **+1000 points** on collection; live HUD score readout top-right (`Score N / target`).
 - [x] Sun super-power-up: rare timed spawns (never more than one on the field, `SUN_TTL = 8 s`); on collection → all clouds **and their rain vanish instantly**, a rainbow spawns **on every platform** (10 for LAYOUT_0), state lasts **30 seconds** with an on-screen countdown (`SUN BONUS Ns`); then normal spawning resumes and uncollected bonus rainbows clear.
-- [x] Level completion check: reaching **5000 points** fires a "Level Complete!" overlay for 3 s, then the level restarts (placeholder transition — full flow in Stages 5–6).
+- [x] Level completion check: reaching the **level target score** fires a "Level Complete!" overlay for 3 s, then the level restarts (placeholder transition — full flow in Stages 5–6).
+
+*Post-acceptance tuning (user request): level targets now escalate per level instead of a flat 5000 — **level 1 = 15000 points**, +15000 for each subsequent level (**30000, 45000, ...**). Implemented as `config.LEVEL_TARGET_BASE` + `level_target_score(level_index)`; the HUD readout and completion check use the current level's target. Verified: targets compute to 15000/30000/45000 for levels 1–3, completion fires at ≥15000 on level 1.*
 
 *Headless verification passed: pickups always rest on platform tops and stay on-screen; ≤ cap active simultaneously; rainbows AND sun both appear within a 45 s observation run; score increments exactly +1000 per rainbow; sun clears ALL clouds + rain, spawns exactly one rainbow per platform, awards no points itself, bonus lasts 30 s ± tolerance then resumes normal spawning with leftovers cleared; completion fires once at ≥5000 and auto-restarts to a clean level (score 0, 5 hearts); render smoke across all HUD states + 15 s fuzz clean.*
 
 ### MVP (Stage 4)
-Full scoring loop playable: collect rainbows for +1000 each, grab the sun to clear clouds and harvest rainbows everywhere for 30 seconds, and hit 5000 points to trigger a simple "Level Complete" message.
+Full scoring loop playable: collect rainbows for +1000 each, grab the sun to clear clouds and harvest rainbows everywhere for 30 seconds, and hit the level target (15000 on level 1) to trigger a simple "Level Complete" message.
 
-**Acceptance test:** Rainbows are reachable (not spawning inside bricks/off-screen); score increments exactly +1000 per rainbow; sun effect clears ALL clouds, spawns one rainbow per platform, and the rainbows remain collectible for 30 s ± small tolerance; at ≥5000 points the level-complete condition fires once.
+**Acceptance test:** Rainbows are reachable (not spawning inside bricks/off-screen); score increments exactly +1000 per rainbow; sun effect clears ALL clouds, spawns one rainbow per platform, and the rainbows remain collectible for 30 s ± small tolerance; at ≥ the level target (15000 on level 1) the level-complete condition fires once.
 
 ---
 
@@ -122,7 +124,7 @@ Full scoring loop playable: collect rainbows for +1000 each, grab the sun to cle
 - [ ] Level complete → advance to next level (new layout + new background color; reset player/clouds/score-per-level). Decide and document end-of-levels behavior (loop back or "You Win" screen).
 
 ### MVP (Stage 5)
-Full loop: start screen → play level 1 → complete at 5000 pts → level 2 with different layout and background color → die/restart works throughout.
+Full loop: start screen → play level 1 → complete at its target (15000 pts) → level 2 (target 30000) with different layout and background color → die/restart works throughout.
 
 **Acceptance test:** Start screen launches gameplay on key press; completing a level visibly changes both platform layout and background color; dying mid-level restarts that level correctly; returning to the start screen (if supported) fully resets state; no state leakage between levels (leftover particles, score, clouds).
 
@@ -134,14 +136,14 @@ Full loop: start screen → play level 1 → complete at 5000 pts → level 2 wi
 
 ### Tasks
 - [ ] Optional juice: pickup flash/sound hooks, cloud rain density tuning, difficulty ramp per level (more clouds/faster patrol), invulnerability flicker polish.
-- [ ] Difficulty balance pass: verify 5000 points is achievable but requires skill; sun power-up feels impactful.
+- [ ] Difficulty balance pass: verify each level's target (15000, 30000, ...) is achievable but requires skill; sun power-up feels impactful.
 - [ ] Edge-case sweep: rapid key presses, window close mid-level, holding both arrows, spamming restart.
 - [ ] README with run instructions and controls.
 
 ### MVP (Final)
 A polished, playable game matching every requirement in PLANNING.md.
 
-**Acceptance test (full requirements checklist):** start screen present; sprite-based star/bricks/clouds/rainbows/sun/hearts all from user assets; clouds patrol randomly and rain downward; rainbow = +1000; sun clears clouds + rainbow per platform for 30 s; 5 hearts, death restarts level; 5000 points completes level; background color rotates per level; stable 60 FPS with no crashes during a 10-minute play session.
+**Acceptance test (full requirements checklist):** start screen present; sprite-based star/bricks/clouds/rainbows/sun/hearts all from user assets; clouds patrol randomly and rain downward; rainbow = +1000; sun clears clouds + rainbow per platform for 30 s; 5 hearts, death restarts level; reaching the level target (15000 on level 1, escalating) completes level; background color rotates per level; stable 60 FPS with no crashes during a 10-minute play session.
 
 ---
 
@@ -152,7 +154,7 @@ A polished, playable game matching every requirement in PLANNING.md.
 | 1 | Star runs/jumps on bricks with animations |
 | 2 | Clouds patrol and rain (no damage yet) |
 | 3 | Hearts, damage, death → level restart |
-| 4 | Rainbow/sun scoring loop; 5000-pt completion fires |
+| 4 | Rainbow/sun scoring loop; level-target completion fires (15000 on level 1) |
 | 5 | Start screen + multi-level progression w/ rotating backgrounds |
 | 6 | Polished full-requirements playtest pass |
 

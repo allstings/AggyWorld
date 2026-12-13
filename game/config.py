@@ -13,7 +13,7 @@ WINDOW_TITLE = "AggyWorld"
 
 # ---------------------------------------------------------------- scoring ---
 RAINBOW_POINTS = 1000              # points per rainbow pickup
-LEVEL_TARGET_SCORE = 5000          # score needed to complete a level
+LEVEL_TARGET_BASE = 15000          # points to complete level 1; target grows by this each level (30000, 45000, ...)
 START_HEARTS = 5                   # hearts at the start of every round
 
 # ------------------------------------------------------------- power-ups ---
@@ -54,6 +54,11 @@ LEVEL_BACKGROUNDS = [
     (65, 55, 30),      # amber twilight
     (40, 40, 80),      # indigo
 ]
+
+
+def level_target_score(level_index: int) -> int:
+    """Points needed to complete a level (0-based index; level 1 = 15000)."""
+    return LEVEL_TARGET_BASE * (level_index + 1)
 
 
 def level_background(level_index: int) -> tuple[int, int, int]:

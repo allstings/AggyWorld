@@ -4,7 +4,8 @@ Encapsulated as a class (Stage 3) so the full game loop — including damage,
 the invulnerability window and death → restart — can be simulated headlessly
 and later handed to the Stage 5 state manager. Stage 4 adds the scoring loop:
 rainbow pickups (+1000 each), the sun super-power-up (clears all clouds, one
-rainbow per platform for 30 s) and the 5000-point level-complete trigger.
+rainbow per platform for 30 s) and the escalating level-complete trigger
+(15000 pts on level 1, +15000 per subsequent level).
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from .powerups import PowerUpSystem
 class Playground:
     def __init__(self, assets):
         self.assets = assets
+        self.level_index = 0        # advanced by the Stage 5 state manager
         self.new_field()
 
     # ------------------------------------------------------------- lifecycle ---
@@ -90,9 +92,9 @@ class Playground:
             else:
                 self.score += config.RAINBOW_POINTS
 
-        # Level completion fires once at the target score.
-        if (self.score >= config.LEVEL_TARGET_SCORE and not self.completed
-                and not self.failed):
+        # Level completion fires once at this level's target score.
+        if (self.score >= config.level_target_score(self.level_index)
+                and not self.completed and not self.failed):
             self.complete_timer = config.LEVEL_COMPLETE_DURATION
 
         # Rain damage — only when the invulnerability window has expired.
@@ -108,7 +110,7 @@ class Playground:
 
     # -------------------------------------------------------------- rendering ---
     def draw(self, screen: pygame.Surface) -> None:
-        screen.fill(config.level_background(0))
+        screen.fill(config.level_background(self.level_index))
         self.level.draw(screen, self.assets.brick_variants)
         self.powerups.draw(screen, self.assets)
         self.rain.draw(screen, self.assets.drop)
@@ -122,7 +124,7 @@ class Playground:
             cloud.draw(screen)
 
         draw_hearts(screen, self.assets, max(0, self.hearts))
-        draw_score(screen, self.score)
+        draw_score(screen, self.score, config.level_target_score(self.level_index))
         if self.powerups.sun_active:
             remaining = max(0.0, self.powerups.bonus_timer or 0.0)
             draw_bonus_timer(screen, remaining)

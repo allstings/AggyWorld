@@ -20,7 +20,7 @@
 ### Lives & Level Flow
 - Player starts each round with **5 hearts**.
 - Losing all hearts → the level restarts from the beginning.
-- A **level is completed at 5000 points** (i.e., ~5 rainbow pickups' worth of progress).
+- A **level is completed at its target score**: 15000 points on level 1, growing by 15000 per subsequent level (30000, 45000, ...).
 - Score persists per level; levels rotate through different **background colors**.
 
 ### Screens / Game States
@@ -60,7 +60,7 @@
 
 ---
 ## Current Status (end of session 2026-12-12)
-- **Stages 0–4 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, hearts/damage/death-restart, and the Stage 4 scoring loop (rainbows +1000, sun super-power-up with 30 s all-platform rainbow bonus, 5000-pt level-complete trigger) — headless-verified; in user acceptance testing.
+- **Stages 0–4 code-complete**: skeleton + asset pipeline, player physics/platforms, cloud patrol + rain particles, hearts/damage/death-restart, and the Stage 4 scoring loop (rainbows +1000, sun super-power-up with 30 s all-platform rainbow bonus, escalating level targets: 15000 on level 1) — user-verified.
 - **Next up: Stage 5** — start screen, state manager and multi-level progression (see TASKS.md).
 - Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`, `playground.py`, `hud.py`), sprite art in `assets/sprites/`.
 
