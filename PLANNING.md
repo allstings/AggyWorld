@@ -59,4 +59,9 @@
 3. Build player physics + platform collision first, then clouds/rain, power-ups, HUD, and screen flow in order.
 
 ---
-*Status: planning phase — awaiting review before writing any code.*
+## Current Status (end of session 2026-12-12)
+- **Stages 0–2 complete and user-verified**: project skeleton + asset pipeline, player physics/platforms (incl. brick coverage & sprite-margin alignment bugfixes), and cloud patrol + rain particles.
+- **Next up: Stage 3** — hearts HUD, rain damage with invulnerability window, death → level restart (see TASKS.md).
+- Project layout: `main.py`, `game/` (`config.py`, `assets.py`, `level.py`, `player.py`, `clouds.py`), sprite art in `assets/sprites/`.
+
+*Plan reviewed and approved; execution tracked in TASKS.md.*

@@ -10,6 +10,7 @@ import pygame
 
 from game import config
 from game.assets import AssetError, load_assets
+from game.clouds import RainSystem, spawn_clouds
 from game.level import Level
 from game.player import Player
 
@@ -63,9 +64,11 @@ def main() -> int:
         print(f"FATAL: {exc}", file=sys.stderr)
         return 1
 
-    # Stage 1 playground state.
+    # Stage 1/2 playground state.
     level = Level(assets.brick_variants, assets.brick_variants_margins)
     player = Player(assets, level.spawn_point)
+    clouds = spawn_clouds(config.CLOUD_COUNT, assets, level.platforms, level.spawn_point)
+    rain = RainSystem()
     show_debug = False
 
     while True:
@@ -81,8 +84,11 @@ def main() -> int:
                     show_debug = not show_debug
                 elif not show_debug and event.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
                     player.jump()
-                elif not show_debug and event.key == pygame.K_r:   # re-randomise brick segments
+                elif not show_debug and event.key == pygame.K_r:   # reset field + clouds + rain
                     level = Level(assets.brick_variants, assets.brick_variants_margins)
+                    player.reset()
+                    clouds[:] = spawn_clouds(config.CLOUD_COUNT, assets, level.platforms, level.spawn_point)
+                    rain.drops.clear()
 
         if show_debug:
             draw_debug_screen(screen, clock, assets)
@@ -91,7 +97,13 @@ def main() -> int:
             screen.fill(config.level_background(0))
             level.draw(screen, assets.brick_variants)
             player.update(dt, pygame.key.get_pressed(), level.platforms)
+            for cloud in clouds:
+                cloud.update(dt, rain)
+            rain.update(dt, level.platforms)
+            rain.draw(screen, assets.drop)
             player.draw(screen)
+            for cloud in clouds:
+                cloud.draw(screen)
 
         pygame.display.flip()
         if show_debug:

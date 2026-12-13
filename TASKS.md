@@ -54,10 +54,12 @@ Static single-screen level with bricks; star runs and jumps between platforms wi
 **Goal:** The playfield is alive and dangerous.
 
 ### Tasks
-- [ ] Spawn N clouds at random vertical positions (avoiding overlap with platforms/player spawn); animate using the cloud 96×32 sheet.
-- [ ] Horizontal patrol: move left/right (or right/left), reverse direction at screen borders.
-- [ ] Rain emitter: each cloud spawns small rain particles falling downward at a steady rate; particles despawn off-screen or on hitting platforms/ground.
-- [ ] Particle performance check (cap active particle count).
+- [x] Spawn N clouds (`game/clouds.py`) at random vertical positions — rejection-sampled to avoid platform overlap, cloud stacking, and the hero spawn column; animated from the cloud 96×32 sheet with per-cloud desync and direction-facing flip.
+- [x] Horizontal patrol: randomised speed/direction per cloud (config CLOUD_MIN/MAX_SPEED), reverses at screen borders only.
+- [x] Rain emitter (`RainSystem`): steady per-cloud emission (RAIN_INTERVAL) with speed jitter; droplets despawn on hitting platforms/ground or leaving the screen; hard cap MAX_RAIN_DROPS enforced.
+- [x] Particle performance check: 5-minute simulated run — 12,500 droplets spawned, peak 32/600 active, zero leaks.
+
+*Headless verification passed: spawn validity (no overlaps), 60 s patrol with 60 border reversals all exactly at edges, continuous emission, clean despawn at surfaces, full-scene render. **R** now resets field + clouds + rain.*
 
 ### MVP (Stage 2)
 Clouds drift back and forth at random heights, visibly raining down while the player navigates platforms beneath them — no damage yet.
@@ -145,4 +147,4 @@ A polished, playable game matching every requirement in PLANNING.md.
 | 6 | Polished full-requirements playtest pass |
 
 ---
-*Status: Stage 0 complete — headless smoke test passed; in-window visual acceptance pending user review. Next up: Stage 1 (player movement & platform physics).*
+*Status: Stages 0–2 complete and **user-verified** (incl. Stage 1 bugfixes and Stage 2 clouds/rain). Headless checks all green. Next session begins with **Stage 3 — hearts, damage & death/restart**.*

@@ -27,9 +27,13 @@ JUMP_STRENGTH = 580                # initial upward jump velocity (px/s)
 GRAVITY = 1600                     # downward acceleration (px/s^2)
 INVULNERABLE_TIME = 1.5            # seconds of mercy after taking rain damage
 
+CLOUD_COUNT = 5                    # rain clouds patrolling the playfield
 CLOUD_MIN_SPEED = 70               # px/s, slowest patrol speed
 CLOUD_MAX_SPEED = 140              # px/s, fastest patrol speed
+CLOUD_ANIM_FPS = 6.0               # cloud sprite animation cycle speed
+CLOUD_SPAWN_MARGIN = 6             # px clearance kept around platforms when spawning
 RAIN_INTERVAL = 0.12               # seconds between a cloud's droplet emissions
+RAIN_FALL_SPEED = 380              # px/s downward rain velocity (± jitter)
 MAX_RAIN_DROPS = 600               # hard cap on active particles
 
 # --------------------------------------------------------------- assets ----
